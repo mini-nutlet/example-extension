@@ -29,9 +29,9 @@ public class ExtractionRulePanel extends JPanel {
         model = new ExtractionTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
-        table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer());
-        table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor());
-        table.getColumnModel().getColumn(4).setMaxWidth(80);
+        table.getColumnModel().getColumn(1).setCellRenderer(new ButtonRenderer());
+        table.getColumnModel().getColumn(1).setCellEditor(new ButtonEditor());
+        table.getColumnModel().getColumn(1).setMaxWidth(80);
 
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(320, 80));
@@ -121,7 +121,7 @@ public class ExtractionRulePanel extends JPanel {
     public List<ExtractionRule> getRules() { return model.getRules(); }
 
     private class ExtractionTableModel extends AbstractTableModel {
-        private final String[] columns = {"Stage", "Variable", "Type", "Expression", "Preview"};
+        private final String[] columns = {"Variable", "Preview", "Stage", "Type", "Expression"};
         private List<ExtractionRule> rules = new ArrayList<>();
         void setRules(List<ExtractionRule> r) { this.rules = r != null ? r : new ArrayList<>(); fireTableDataChanged(); }
         List<ExtractionRule> getRules() { return rules; }
@@ -131,20 +131,20 @@ public class ExtractionRulePanel extends JPanel {
         @Override public int getRowCount() { return rules.size(); }
         @Override public int getColumnCount() { return columns.length; }
         @Override public String getColumnName(int col) { return columns[col]; }
-        @Override public boolean isCellEditable(int row, int col) { return col == 4; }
+        @Override public boolean isCellEditable(int row, int col) { return col == 1; }
         @Override public Object getValueAt(int row, int col) {
             ExtractionRule r = rules.get(row);
             switch (col) {
-                case 0: return r.getStageName();
-                case 1: return r.getVariableName();
-                case 2: return r.getType().name();
-                case 3: return r.getExpression();
-                case 4: return "Preview";
+                case 0: return r.getVariableName();
+                case 1: return "Preview";
+                case 2: return r.getStageName();
+                case 3: return r.getType().name();
+                case 4: return r.getExpression();
                 default: return "";
             }
         }
         @Override public void setValueAt(Object v, int row, int col) {
-            if (col == 4) fireTableCellUpdated(row, col);
+            if (col == 1) fireTableCellUpdated(row, col);
         }
     }
 
