@@ -16,55 +16,34 @@ public class AttackSettingsPanel extends JPanel {
     public AttackSettingsPanel() {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(2, 5, 2, 5);
+        gbc.insets = new Insets(2, 4, 2, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         threadSpinner = new JSpinner(new SpinnerNumberModel(5, 1, 50, 1));
-        delayField = createField("0");
-        sleepAfterField = createField("0");
-        sleepDurationField = createField("0");
+        delayField = new JTextField("0", 5);
+        sleepAfterField = new JTextField("0", 5);
+        sleepDurationField = new JTextField("0", 5);
         retrySpinner = new JSpinner(new SpinnerNumberModel(3, 0, 10, 1));
 
-        Dimension fieldSize = new Dimension(80, 24);
-        delayField.setPreferredSize(fieldSize);
-        sleepAfterField.setPreferredSize(fieldSize);
-        sleepDurationField.setPreferredSize(fieldSize);
-        threadSpinner.setPreferredSize(fieldSize);
-        retrySpinner.setPreferredSize(fieldSize);
+        threadSpinner.setPreferredSize(new Dimension(80, 24));
+        delayField.setPreferredSize(new Dimension(80, 24));
+        sleepAfterField.setPreferredSize(new Dimension(80, 24));
+        sleepDurationField.setPreferredSize(new Dimension(80, 24));
+        retrySpinner.setPreferredSize(new Dimension(80, 24));
 
-        addRow(gbc, 0, "Threads", threadSpinner, "Delay (ms)", delayField);
-        addRow(gbc, 1, "Sleep After", sleepAfterField, "Req For (ms)", sleepDurationField);
-        addRow(gbc, 2, "Max Retries", retrySpinner, null, null);
+        addRow(gbc, 0, "Threads", threadSpinner);
+        addRow(gbc, 1, "Delay (ms)", delayField);
+        addRow(gbc, 2, "Sleep After N Req", sleepAfterField);
+        addRow(gbc, 3, "Sleep Duration (ms)", sleepDurationField);
+        addRow(gbc, 4, "Max Retries", retrySpinner);
     }
 
-    private JTextField createField(String text) {
-        return new JTextField(text, 6);
-    }
-
-    private JLabel createLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setHorizontalAlignment(SwingConstants.LEFT);
-        return label;
-    }
-
-    private void addRow(GridBagConstraints gbc, int row,
-                        String l1, JComponent c1, String l2, JComponent c2) {
+    private void addRow(GridBagConstraints gbc, int row, String label, JComponent comp) {
         gbc.gridy = row;
-        gbc.gridx = 0; gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(l1 + (l2 != null ? "" : "  ")), gbc);
-        gbc.gridx = 1; gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(c1, gbc);
-        if (l2 != null && c2 != null) {
-            gbc.gridx = 2; gbc.weightx = 0;
-            gbc.insets = new Insets(2, 15, 2, 5);
-            add(createLabel(l2), gbc);
-            gbc.gridx = 3; gbc.weightx = 1.0;
-            gbc.anchor = GridBagConstraints.WEST;
-            add(c2, gbc);
-            gbc.insets = new Insets(2, 5, 2, 5);
-        }
+        gbc.gridx = 0; gbc.weightx = 0; gbc.anchor = GridBagConstraints.WEST;
+        add(new JLabel(label), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.anchor = GridBagConstraints.EAST;
+        add(comp, gbc);
     }
 
     public void applyTo(AttackConfig config) {

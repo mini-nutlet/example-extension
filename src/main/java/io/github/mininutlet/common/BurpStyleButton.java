@@ -11,6 +11,7 @@ public class BurpStyleButton extends JButton {
         setPreferredSize(DEFAULT_SIZE);
         setMinimumSize(DEFAULT_SIZE);
         setMaximumSize(DEFAULT_SIZE);
+        setHorizontalAlignment(SwingConstants.LEFT);
     }
 
     public static void equalizeWidth(JButton... buttons) {
