@@ -14,10 +14,6 @@ public class VariableTablePanel extends JPanel {
 
     private final JTable table;
     private final VariableTableModel model;
-    private final JComboBox<VariableType> payloadCombo;
-    private final JTextField valueField;
-    private final JPanel editPanel;
-    private final GridBagConstraints gbc;
 
     public VariableTablePanel() {
         setLayout(new BorderLayout(0, 0));
@@ -29,97 +25,95 @@ public class VariableTablePanel extends JPanel {
         scrollPane.setPreferredSize(new Dimension(280, 200));
         add(scrollPane, BorderLayout.CENTER);
 
-        editPanel = new JPanel(new GridBagLayout());
-        gbc = new GridBagConstraints();
-        gbc.insets = new Insets(2, 0, 2, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        editPanel.add(new JLabel("Path"), gbc);
-
-        valueField = new JTextField(15);
-        valueField.setPreferredSize(new Dimension(150, 24));
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        editPanel.add(valueField, gbc);
-
-        JButton openBtn = new JButton("Open");
-        openBtn.setPreferredSize(new Dimension(60, 24));
-        openBtn.addActionListener(e -> browseFile());
-        gbc.gridx = 2; gbc.weightx = 0;
-        editPanel.add(openBtn, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
-        editPanel.add(new JLabel("Type"), gbc);
-
-        payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
-        payloadCombo.setPreferredSize(new Dimension(150, 24));
-        payloadCombo.addActionListener(e -> {});
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
-        editPanel.add(payloadCombo, gbc);
-
-        gbc.gridwidth = 1;
-
-        add(editPanel, BorderLayout.NORTH);
-
         JPanel leftPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
         leftPanel.setPreferredSize(new Dimension(55, 80));
+
         JButton editBtn = new JButton("Edit");
         editBtn.setPreferredSize(new Dimension(50, 24));
         editBtn.setMaximumSize(new Dimension(50, 24));
         editBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        editBtn.addActionListener(e -> applyFill());
+        editBtn.addActionListener(e -> applyEdit());
         leftPanel.add(editBtn);
         add(leftPanel, BorderLayout.WEST);
-
-        table.getSelectionModel().addListSelectionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row >= 0) {
-                Variable v = model.getVariableAt(row);
-                payloadCombo.setSelectedItem(v.getType());
-                switch (v.getType()) {
-                    case FIXED: valueField.setText(v.getFixedValue()); break;
-                    case WORDLIST: valueField.setText(v.getPayloadPath()); break;
-                    case VARIABLE_POOL: valueField.setText(v.getPoolRef()); break;
-                }
-            }
-        });
     }
 
-    public void setDetectionRulePanel(JComponent detectionRulePanel) {
-        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; gbc.gridwidth = 1;
-        editPanel.add(new JLabel("Detection Rule"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
-        editPanel.add(detectionRulePanel.getComponent(0), gbc);
-        editPanel.revalidate();
-    }
-
-    private void browseFile() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            File f = chooser.getSelectedFile();
-            if (f.isDirectory() || f.getName().endsWith(".pld")) {
-                valueField.setText(f.getAbsolutePath());
-            }
-        }
-    }
-
-    private void applyFill() {
+    private void applyEdit() {
         int row = table.getSelectedRow();
         if (row < 0) return;
         Variable v = model.getVariableAt(row);
-        VariableType type = (VariableType) payloadCombo.getSelectedItem();
-        v.setType(type);
-        String val = valueField.getText().trim();
-        switch (type) {
-            case FIXED: v.setFixedValue(val); break;
-            case WORDLIST: v.setPayloadPath(val); break;
-            case VARIABLE_POOL: v.setPoolRef(val); break;
+        JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Edit Variable", true);
+        dlg.setSize(400, 200);
+        dlg.setLocationRelativeTo(this);
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 4, 4, 4);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        panel.add(new JLabel("Type"), gbc);
+        JComboBox<VariableType> typeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
+        typeCombo.setSelectedItem(v.getType());
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        panel.add(typeCombo, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        panel.add(new JLabel("Value"), gbc);
+        JTextField valField = new JTextField(20);
+        switch (v.getType()) {
+            case FIXED: valField.setText(v.getFixedValue()); break;
+            case WORDLIST: valField.setText(v.getPayloadPath()); break;
+            case VARIABLE_POOL: valField.setText(v.getPoolRef()); break;
         }
-        v.setFilled(!val.isEmpty());
-        model.fireTableRowsUpdated(row, row);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        panel.add(valField, gbc);
+
+        typeCombo.addActionListener(ev -> {
+            VariableType vt = (VariableType) typeCombo.getSelectedItem();
+            if (vt == VariableType.WORDLIST) {
+                valField.setText(v.getPayloadPath() != null ? v.getPayloadPath() : "");
+            }
+        });
+
+        JButton browseBtn = new JButton("Open");
+        if (v.getType() == VariableType.WORDLIST) {
+            gbc.gridx = 2; gbc.weightx = 0;
+            panel.add(browseBtn, gbc);
+        }
+        browseBtn.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+            if (chooser.showOpenDialog(dlg) == JFileChooser.APPROVE_OPTION) {
+                File f = chooser.getSelectedFile();
+                if (f.isDirectory() || f.getName().endsWith(".pld")) {
+                    valField.setText(f.getAbsolutePath());
+                }
+            }
+        });
+
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton applyBtn = new JButton("Apply");
+        JButton cancelBtn = new JButton("Cancel");
+        applyBtn.addActionListener(ev -> {
+            v.setType((VariableType) typeCombo.getSelectedItem());
+            String val = valField.getText().trim();
+            switch (v.getType()) {
+                case FIXED: v.setFixedValue(val); break;
+                case WORDLIST: v.setPayloadPath(val); break;
+                case VARIABLE_POOL: v.setPoolRef(val); break;
+            }
+            v.setFilled(!val.isEmpty());
+            model.fireTableDataChanged();
+            dlg.dispose();
+        });
+        cancelBtn.addActionListener(ev -> dlg.dispose());
+        btnPanel.add(applyBtn);
+        btnPanel.add(cancelBtn);
+        dlg.add(panel, BorderLayout.CENTER);
+        dlg.add(btnPanel, BorderLayout.SOUTH);
+        dlg.setVisible(true);
     }
 
     public void setVariables(List<Variable> variables) { model.setVariables(variables); }
