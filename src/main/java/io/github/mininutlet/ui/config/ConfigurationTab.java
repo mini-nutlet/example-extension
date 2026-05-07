@@ -55,6 +55,7 @@ public class ConfigurationTab extends JPanel {
         startBtn.setPreferredSize(new Dimension(120, 32));
         startBtn.setForeground(Color.WHITE);
         startBtn.setBackground(new Color(200, 50, 10));
+        startBtn.setFont(new Font("Dialog", Font.BOLD, 12));
         startBtn.addActionListener(e -> {
             if (onStartAttack != null) onStartAttack.run();
         });
@@ -64,6 +65,16 @@ public class ConfigurationTab extends JPanel {
     }
 
     private void setupFlowBar() {
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.add(flowTabBar, BorderLayout.CENTER);
+
+        JPanel btnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        btnWrap.setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
+        btnWrap.add(startBtn);
+        topBar.add(btnWrap, BorderLayout.EAST);
+
+        add(topBar, BorderLayout.NORTH);
+
         flowTabBar.setOnFlowSelected(flow -> {
             currentFlow = flow;
             stageTabBar.clear();
@@ -119,8 +130,6 @@ public class ConfigurationTab extends JPanel {
                 extractionRulePanel.setRules(selected.getExtractionRules());
             }
         });
-
-        add(flowTabBar, BorderLayout.NORTH);
     }
 
     private void setupMainContent() {
@@ -134,23 +143,24 @@ public class ConfigurationTab extends JPanel {
 
         rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
+        rightPanel.add(new SectionSeparator("Variables"));
         rightPanel.add(variableTablePanel);
+        rightPanel.add(Box.createVerticalStrut(4));
         rightPanel.add(new SectionSeparator("Encoder Chain"));
         rightPanel.add(encoderChainPanel);
+        rightPanel.add(Box.createVerticalStrut(4));
         rightPanel.add(new SectionSeparator("Extraction Rules"));
         rightPanel.add(extractionRulePanel);
+        rightPanel.add(Box.createVerticalStrut(4));
         rightPanel.add(new SectionSeparator("Attack Settings"));
         rightPanel.add(attackSettingsPanel);
-        rightPanel.add(new SectionSeparator("Detection Rules"));
+        rightPanel.add(Box.createVerticalStrut(4));
+        rightPanel.add(new SectionSeparator("Detection Rule"));
         rightPanel.add(detectionRulesPanel);
 
-        rightPanel.add(Box.createVerticalStrut(10));
-        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        btnWrapper.add(startBtn);
-        rightPanel.add(btnWrapper);
-
         JScrollPane rightScroll = new JScrollPane(rightPanel);
-        rightScroll.setPreferredSize(new Dimension(320, 400));
+        rightScroll.setPreferredSize(new Dimension(340, 400));
         mainSplit.setRightComponent(rightScroll);
 
         add(mainSplit, BorderLayout.CENTER);
@@ -232,7 +242,10 @@ public class ConfigurationTab extends JPanel {
         if (currentFlow != null) {
             attackSettingsPanel.applyTo(currentFlow.getAttackConfig());
             currentFlow.getEnabledDetectionRules().clear();
-            currentFlow.getEnabledDetectionRules().addAll(detectionRulesPanel.getEnabledRules());
+            String selectedRule = detectionRulesPanel.getSelectedRule();
+            if (selectedRule != null) {
+                currentFlow.getEnabledDetectionRules().add(selectedRule);
+            }
         }
     }
 }

@@ -10,36 +10,34 @@ import java.util.List;
 
 public class DetectionRulesPanel extends JPanel {
 
-    private final List<JCheckBox> checkBoxes = new ArrayList<>();
+    private final JComboBox<String> ruleCombo;
     private final DetectionEngine engine;
 
     public DetectionRulesPanel(DetectionEngine engine) {
         this.engine = engine;
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createTitledBorder("Detection Rules"));
+        setLayout(new FlowLayout(FlowLayout.LEFT, 5, 2));
 
+        JLabel label = new JLabel("Rule");
+        label.setFont(new Font("Dialog", Font.PLAIN, 12));
+        label.setPreferredSize(new Dimension(35, 24));
+        add(label);
+
+        List<String> ruleNames = new ArrayList<>();
         for (DetectionRule rule : engine.getAllRules()) {
-            JCheckBox cb = new JCheckBox(rule.name(), rule.isEnabledByDefault());
-            cb.setToolTipText(rule.description());
-            cb.setAlignmentX(Component.LEFT_ALIGNMENT);
-            checkBoxes.add(cb);
-            add(cb);
+            ruleNames.add(rule.name());
         }
+        ruleCombo = new JComboBox<>(ruleNames.toArray(new String[0]));
+        ruleCombo.setFont(new Font("Dialog", Font.PLAIN, 12));
+        ruleCombo.setPreferredSize(new Dimension(180, 24));
+        ruleCombo.setSelectedIndex(0);
+        add(ruleCombo);
     }
 
-    public List<String> getEnabledRules() {
-        List<String> enabled = new ArrayList<>();
-        for (int i = 0; i < checkBoxes.size(); i++) {
-            if (checkBoxes.get(i).isSelected()) {
-                enabled.add(engine.getAllRules().get(i).name());
-            }
-        }
-        return enabled;
+    public String getSelectedRule() {
+        return (String) ruleCombo.getSelectedItem();
     }
 
-    public void setEnabledRules(List<String> ruleNames) {
-        for (int i = 0; i < checkBoxes.size(); i++) {
-            checkBoxes.get(i).setSelected(ruleNames.contains(engine.getAllRules().get(i).name()));
-        }
+    public void setSelectedRule(String ruleName) {
+        ruleCombo.setSelectedItem(ruleName);
     }
 }

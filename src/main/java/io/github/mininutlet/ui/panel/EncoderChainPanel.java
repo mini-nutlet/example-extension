@@ -18,6 +18,7 @@ public class EncoderChainPanel extends JPanel {
     private final JList<String> encoderList;
     private final EncodingChain encodingChain;
     private final List<PayloadEncoder> availableEncoders;
+    private static final Dimension BTN_SIZE = new Dimension(110, 26);
 
     public EncoderChainPanel(EncodingChain encodingChain) {
         this.encodingChain = encodingChain;
@@ -26,22 +27,33 @@ public class EncoderChainPanel extends JPanel {
         availableEncoders.add(new Base64Encoder());
         availableEncoders.add(new GzipEncoder());
 
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createTitledBorder("Encoder Chain"));
+        setLayout(new BorderLayout(5, 0));
 
         listModel = new DefaultListModel<>();
         encoderList = new JList<>(listModel);
+        encoderList.setFont(new Font("Dialog", Font.PLAIN, 12));
         JScrollPane scrollPane = new JScrollPane(encoderList);
         scrollPane.setPreferredSize(new Dimension(200, 60));
         add(scrollPane, BorderLayout.CENTER);
 
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 2));
-        BurpStyleButton addBtn = new BurpStyleButton("+ Encoder");
-        addBtn.setPreferredSize(new Dimension(90, 24));
-        addBtn.addActionListener(e -> showEncoderSelector());
+        JPanel leftBtnPanel = new JPanel();
+        leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
+        leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton removeBtn = new BurpStyleButton("- Remove");
-        removeBtn.setPreferredSize(new Dimension(90, 24));
+        BurpStyleButton addBtn = new BurpStyleButton("Add Encoder");
+        addBtn.setPreferredSize(BTN_SIZE);
+        addBtn.setMinimumSize(BTN_SIZE);
+        addBtn.setMaximumSize(BTN_SIZE);
+        addBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        addBtn.addActionListener(e -> showEncoderSelector());
+        leftBtnPanel.add(addBtn);
+        leftBtnPanel.add(Box.createVerticalStrut(3));
+
+        BurpStyleButton removeBtn = new BurpStyleButton("Remove");
+        removeBtn.setPreferredSize(BTN_SIZE);
+        removeBtn.setMinimumSize(BTN_SIZE);
+        removeBtn.setMaximumSize(BTN_SIZE);
+        removeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         removeBtn.addActionListener(e -> {
             int idx = encoderList.getSelectedIndex();
             if (idx >= 0) {
@@ -49,18 +61,21 @@ public class EncoderChainPanel extends JPanel {
                 listModel.remove(idx);
             }
         });
+        leftBtnPanel.add(removeBtn);
+        leftBtnPanel.add(Box.createVerticalStrut(3));
 
         BurpStyleButton clearBtn = new BurpStyleButton("Clear");
-        clearBtn.setPreferredSize(new Dimension(70, 24));
+        clearBtn.setPreferredSize(BTN_SIZE);
+        clearBtn.setMinimumSize(BTN_SIZE);
+        clearBtn.setMaximumSize(BTN_SIZE);
+        clearBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         clearBtn.addActionListener(e -> {
             encodingChain.clear();
             listModel.clear();
         });
+        leftBtnPanel.add(clearBtn);
 
-        btnPanel.add(addBtn);
-        btnPanel.add(removeBtn);
-        btnPanel.add(clearBtn);
-        add(btnPanel, BorderLayout.SOUTH);
+        add(leftBtnPanel, BorderLayout.WEST);
     }
 
     private void showEncoderSelector() {
