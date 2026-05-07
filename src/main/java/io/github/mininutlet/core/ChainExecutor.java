@@ -167,6 +167,8 @@ public class ChainExecutor {
                     ar.setStageName(stage.getName());
                     ar.setRequestIndex(requestNum);
                     ar.getResolvedVariables().putAll(resolvedVars);
+                    ar.setBaselineRequest(stage.getRawRequest());
+                    ar.setBaselineResponse(stage.getRawResponse());
 
                     Map<String, String> extracted = responseExtractor.extract(resp, stage.getExtractionRules(), resp);
                     StageExecutionRecord record = new StageExecutionRecord(stage, resolvedVars, extracted, resp);

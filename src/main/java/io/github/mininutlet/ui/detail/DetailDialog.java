@@ -1,8 +1,9 @@
 package io.github.mininutlet.ui.detail;
 
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.model.AttackResult;
 import io.github.mininutlet.model.DetectionResult;
+import io.github.mininutlet.model.Flow;
+import io.github.mininutlet.model.Stage;
 
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
@@ -16,16 +17,18 @@ public class DetailDialog extends JDialog {
 
     private final JTable resultTable;
     private final ResultTableModel resultModel;
-    private final JTextArea requestViewer;
-    private final JTextArea responseViewer;
+    private final JTextArea modRequestViewer;
+    private final JTextArea modResponseViewer;
     private final JTextArea origRequestViewer;
     private final JTextArea origResponseViewer;
     private final JLabel statusLabel;
-    private JPanel stageOverviewPanel;
+    private final JTable stageOverviewTable;
+    private final StageOverviewModel stageOverviewModel;
+    private Flow flow;
 
     public DetailDialog(Frame owner, String flowName) {
         super(owner, "Detail - " + flowName, false);
-        setSize(900, 650);
+        setSize(950, 700);
         setLocationRelativeTo(owner);
         setLayout(new BorderLayout());
 
@@ -37,19 +40,32 @@ public class DetailDialog extends JDialog {
         resultTable.getSelectionModel().addListSelectionListener(e -> showDetail());
 
         JScrollPane tableScroll = new JScrollPane(resultTable);
-        tableScroll.setPreferredSize(new Dimension(880, 300));
 
-        requestViewer = createMonospacedArea();
-        responseViewer = createMonospacedArea();
+        modRequestViewer = createMonospacedArea();
+        modResponseViewer = createMonospacedArea();
         origRequestViewer = createMonospacedArea();
         origResponseViewer = createMonospacedArea();
 
-        JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        mainSplit.setTopComponent(tableScroll);
-        mainSplit.setResizeWeight(0.5);
+        stageOverviewModel = new StageOverviewModel();
+        stageOverviewTable = new JTable(stageOverviewModel);
+        stageOverviewTable.setRowHeight(22);
+        stageOverviewTable.getSelectionModel().addListSelectionListener(e -> showStageDetail());
 
         JPanel detailPanel = createDetailPanel();
-        mainSplit.setBottomComponent(detailPanel);
+        JPanel stagePanel = createStagePanel();
+
+        JTabbedPane bottomTab = new JTabbedPane(JTabbedPane.BOTTOM);
+        bottomTab.addTab("Request/Response", detailPanel);
+        bottomTab.addTab("Diff (Original vs Modified)", createDiffPanel());
+
+        JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        mainSplit.setTopComponent(tableScroll);
+        mainSplit.setResizeWeight(0.45);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.add(stagePanel, BorderLayout.WEST);
+        bottomPanel.add(bottomTab, BorderLayout.CENTER);
+        mainSplit.setBottomComponent(bottomPanel);
 
         add(mainSplit, BorderLayout.CENTER);
 
@@ -58,45 +74,65 @@ public class DetailDialog extends JDialog {
         add(statusLabel, BorderLayout.SOUTH);
     }
 
-    private JPanel createDetailPanel() {
+    public void setFlow(Flow flow) {
+        this.flow = flow;
+    }
+
+    private JPanel createStagePanel() {
         JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(180, 150));
+        panel.setBorder(BorderFactory.createTitledBorder("Stage Chain"));
+        JScrollPane scroll = new JScrollPane(stageOverviewTable);
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
 
+    private JPanel createDetailPanel() {
         JTabbedPane tabPane = new JTabbedPane(JTabbedPane.TOP);
-
         JPanel reqPanel = new JPanel(new BorderLayout());
         reqPanel.add(new JLabel("Modified Request:"), BorderLayout.NORTH);
-        reqPanel.add(new JScrollPane(requestViewer), BorderLayout.CENTER);
+        reqPanel.add(new JScrollPane(modRequestViewer), BorderLayout.CENTER);
         tabPane.addTab("Request", reqPanel);
 
         JPanel respPanel = new JPanel(new BorderLayout());
         respPanel.add(new JLabel("Modified Response:"), BorderLayout.NORTH);
-        respPanel.add(new JScrollPane(responseViewer), BorderLayout.CENTER);
+        respPanel.add(new JScrollPane(modResponseViewer), BorderLayout.CENTER);
         tabPane.addTab("Response", respPanel);
 
-        JPanel diffPanel = new JPanel(new GridLayout(2, 2));
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(tabPane, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel createDiffPanel() {
+        JPanel panel = new JPanel(new GridLayout(2, 1, 3, 3));
+
+        JSplitPane reqSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         JPanel origReqP = new JPanel(new BorderLayout());
-        origReqP.add(new JLabel("Original Request:"), BorderLayout.NORTH);
+        origReqP.add(new JLabel("Original Request (baseline):"), BorderLayout.NORTH);
         origReqP.add(new JScrollPane(origRequestViewer), BorderLayout.CENTER);
-        diffPanel.add(origReqP);
+        reqSplit.setLeftComponent(origReqP);
 
         JPanel modReqP = new JPanel(new BorderLayout());
         modReqP.add(new JLabel("Modified Request:"), BorderLayout.NORTH);
-        modReqP.add(new JScrollPane(new JTextArea()));
-        diffPanel.add(modReqP);
+        modReqP.add(new JScrollPane(modRequestViewer), BorderLayout.CENTER);
+        reqSplit.setRightComponent(modReqP);
+        reqSplit.setResizeWeight(0.5);
 
+        JSplitPane respSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         JPanel origRespP = new JPanel(new BorderLayout());
-        origRespP.add(new JLabel("Original Response:"), BorderLayout.NORTH);
+        origRespP.add(new JLabel("Original Response (baseline):"), BorderLayout.NORTH);
         origRespP.add(new JScrollPane(origResponseViewer), BorderLayout.CENTER);
-        diffPanel.add(origRespP);
+        respSplit.setLeftComponent(origRespP);
 
         JPanel modRespP = new JPanel(new BorderLayout());
         modRespP.add(new JLabel("Modified Response:"), BorderLayout.NORTH);
-        modRespP.add(new JScrollPane(new JTextArea()));
-        diffPanel.add(modRespP);
+        modRespP.add(new JScrollPane(modResponseViewer), BorderLayout.CENTER);
+        respSplit.setRightComponent(modRespP);
+        respSplit.setResizeWeight(0.5);
 
-        tabPane.addTab("Diff", diffPanel);
-
-        panel.add(tabPane, BorderLayout.CENTER);
+        panel.add(reqSplit);
+        panel.add(respSplit);
         return panel;
     }
 
@@ -114,14 +150,53 @@ public class DetailDialog extends JDialog {
         AttackResult result = resultModel.getResultAt(modelRow);
         if (result == null) return;
 
-        requestViewer.setText(result.getRequest() != null ? result.getRequest() : "");
-        responseViewer.setText(result.getResponse() != null ? result.getResponse() : "");
+        modRequestViewer.setText(result.getRequest() != null ? result.getRequest() : "");
+        modResponseViewer.setText(result.getResponse() != null ? result.getResponse() : "");
+
+        if (flow != null) {
+            for (Stage s : flow.getStages()) {
+                if (s.getId().equals(result.getStageId())) {
+                    origRequestViewer.setText(s.getRawRequest() != null ? s.getRawRequest() : "");
+                    origResponseViewer.setText(s.getRawResponse() != null ? s.getRawResponse() : "");
+                    break;
+                }
+            }
+        }
 
         StringBuilder varInfo = new StringBuilder("Variables: ");
         for (Map.Entry<String, String> e : result.getResolvedVariables().entrySet()) {
             varInfo.append(e.getKey()).append("=").append(e.getValue()).append("  ");
         }
         statusLabel.setText(varInfo.toString());
+
+        buildStageOverview(result);
+    }
+
+    private void buildStageOverview(AttackResult result) {
+        stageOverviewModel.clear();
+        if (flow == null) return;
+        for (Stage s : flow.getStages()) {
+            boolean isTarget = s.getId().equals(result.getStageId());
+            String request = result.getRequest();
+            String response = result.getResponse();
+            int status = result.getStatusCode();
+            long len = result.getResponseLength();
+            long time = result.getElapsedMs();
+            stageOverviewModel.addRow(s.getName(), request != null ? extractMethod(request) : "-",
+                    status, len, time, isTarget);
+        }
+    }
+
+    private void showStageDetail() {
+        int row = stageOverviewTable.getSelectedRow();
+        if (row < 0) return;
+        // Currently, stage detail shows the same data as the main detail
+    }
+
+    private String extractMethod(String request) {
+        if (request == null || request.isEmpty()) return "-";
+        int space = request.indexOf(' ');
+        return space > 0 ? request.substring(0, space) : request;
     }
 
     public void setResults(List<AttackResult> results) {
@@ -130,6 +205,23 @@ public class DetailDialog extends JDialog {
 
     public void showDialog() {
         setVisible(true);
+    }
+
+    private static class StageOverviewModel extends AbstractTableModel {
+        private final String[] cols = {"Stage", "Method", "Status", "Length", "Time"};
+        private final List<Object[]> rows = new ArrayList<>();
+
+        void clear() { rows.clear(); fireTableDataChanged(); }
+
+        void addRow(String stage, String method, int status, long len, long time, boolean highlight) {
+            rows.add(new Object[]{stage, method, status, len, time + "ms", highlight});
+            fireTableRowsInserted(rows.size() - 1, rows.size() - 1);
+        }
+
+        @Override public int getRowCount() { return rows.size(); }
+        @Override public int getColumnCount() { return cols.length; }
+        @Override public String getColumnName(int c) { return cols[c]; }
+        @Override public Object getValueAt(int r, int c) { return rows.get(r)[c]; }
     }
 
     private static class ResultTableModel extends AbstractTableModel {
@@ -145,12 +237,9 @@ public class DetailDialog extends JDialog {
             return row >= 0 && row < results.size() ? results.get(row) : null;
         }
 
-        @Override
-        public int getRowCount() { return results.size(); }
-        @Override
-        public int getColumnCount() { return columns.length; }
-        @Override
-        public String getColumnName(int col) { return columns[col]; }
+        @Override public int getRowCount() { return results.size(); }
+        @Override public int getColumnCount() { return columns.length; }
+        @Override public String getColumnName(int col) { return columns[col]; }
 
         @Override
         public Object getValueAt(int row, int col) {

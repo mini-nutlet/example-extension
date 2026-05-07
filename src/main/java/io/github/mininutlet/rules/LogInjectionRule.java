@@ -47,10 +47,12 @@ public class LogInjectionRule implements DetectionRule {
             }
         }
 
-        AttackResult.StageResult lastStage = getLastStageResult(result);
-        if (lastStage != null && lastStage.getOriginalResponse() != null
-                && lastStage.getStatusCode() != result.getStatusCode()) {
-            return DetectionResult.SUSPECTED_INJECTION;
+        String baseline = result.getBaselineResponse();
+        if (baseline != null && !baseline.isEmpty()) {
+            int baselineStatus = result.getBaselineStatusCode();
+            if (baselineStatus != 0 && baselineStatus != result.getStatusCode()) {
+                return DetectionResult.SUSPECTED_INJECTION;
+            }
         }
 
         return DetectionResult.SAFE;
@@ -61,12 +63,5 @@ public class LogInjectionRule implements DetectionRule {
             return result.getResolvedVariables().values().iterator().next();
         }
         return null;
-    }
-
-    private AttackResult.StageResult getLastStageResult(AttackResult result) {
-        if (result.getStageResults().isEmpty()) {
-            return null;
-        }
-        return result.getStageResults().get(result.getStageResults().size() - 1);
     }
 }

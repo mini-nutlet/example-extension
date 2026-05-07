@@ -45,7 +45,6 @@ public class XssInjectionRule implements DetectionRule {
             return DetectionResult.REQUEST_FAILED;
         }
 
-        AttackResult.StageResult lastStage = getLastStageResult(result);
         String requestPayload = extractPayload(result);
 
         boolean foundXss = false;
@@ -64,7 +63,8 @@ public class XssInjectionRule implements DetectionRule {
             return DetectionResult.SUSPECTED_INJECTION;
         }
 
-        if (lastStage != null && lastStage.getOriginalResponse() != null && response.length() > lastStage.getOriginalResponse().length() * 1.5) {
+        String baseline = result.getBaselineResponse();
+        if (baseline != null && !baseline.isEmpty() && response.length() > baseline.length() * 1.5) {
             return DetectionResult.SUSPECTED_INJECTION;
         }
 
@@ -76,12 +76,5 @@ public class XssInjectionRule implements DetectionRule {
             return result.getResolvedVariables().values().iterator().next();
         }
         return null;
-    }
-
-    private AttackResult.StageResult getLastStageResult(AttackResult result) {
-        if (result.getStageResults().isEmpty()) {
-            return null;
-        }
-        return result.getStageResults().get(result.getStageResults().size() - 1);
     }
 }

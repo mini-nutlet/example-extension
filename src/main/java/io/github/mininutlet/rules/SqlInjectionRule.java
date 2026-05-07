@@ -73,9 +73,9 @@ public class SqlInjectionRule implements DetectionRule {
             return DetectionResult.CONFIRMED_INJECTION;
         }
 
-        AttackResult.StageResult lastStage = getLastStageResult(result);
-        if (lastStage != null && lastStage.getOriginalResponse() != null) {
-            long origLen = lastStage.getOriginalResponse().length();
+        String baseline = result.getBaselineResponse();
+        if (baseline != null && !baseline.isEmpty()) {
+            long origLen = baseline.length();
             long modLen = response.length();
             if (origLen > 0) {
                 double ratio = (double) modLen / origLen;
@@ -83,22 +83,8 @@ public class SqlInjectionRule implements DetectionRule {
                     return DetectionResult.SUSPECTED_INJECTION;
                 }
             }
-            if (lastStage.getOriginalResponse() == null) {
-                int origStatus = 200;
-                int modStatus = result.getStatusCode();
-                if (modStatus != origStatus && modStatus >= 500) {
-                    return DetectionResult.SUSPECTED_INJECTION;
-                }
-            }
         }
 
         return DetectionResult.SAFE;
-    }
-
-    private AttackResult.StageResult getLastStageResult(AttackResult result) {
-        if (result.getStageResults().isEmpty()) {
-            return null;
-        }
-        return result.getStageResults().get(result.getStageResults().size() - 1);
     }
 }

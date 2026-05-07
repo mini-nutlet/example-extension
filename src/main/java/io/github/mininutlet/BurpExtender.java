@@ -108,6 +108,7 @@ public class BurpExtender implements BurpExtension {
         Frame owner = (Frame) SwingUtilities.getWindowAncestor(configurationTab);
         ProgressDialog progressDialog = new ProgressDialog(owner, flow.getName());
         DetailDialog detailDialog = new DetailDialog(owner, flow.getName());
+        detailDialog.setFlow(flow);
 
         executor.setListener(new ChainExecutor.ExecutorListener() {
             @Override

@@ -21,6 +21,9 @@ public class AttackResult {
     private long elapsedMs;
     private DetectionResult detectionResult = DetectionResult.SAFE;
     private String errorMessage;
+    private String baselineRequest;
+    private String baselineResponse;
+    private int baselineStatusCode;
     private List<StageResult> stageResults = new ArrayList<>();
 
     public AttackResult() {
@@ -53,6 +56,12 @@ public class AttackResult {
     public void setDetectionResult(DetectionResult detectionResult) { this.detectionResult = detectionResult; }
     public String getErrorMessage() { return errorMessage; }
     public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
+    public String getBaselineRequest() { return baselineRequest; }
+    public void setBaselineRequest(String baselineRequest) { this.baselineRequest = baselineRequest; }
+    public String getBaselineResponse() { return baselineResponse; }
+    public void setBaselineResponse(String baselineResponse) { this.baselineResponse = baselineResponse; }
+    public int getBaselineStatusCode() { return baselineStatusCode; }
+    public void setBaselineStatusCode(int baselineStatusCode) { this.baselineStatusCode = baselineStatusCode; }
     public List<StageResult> getStageResults() { return stageResults; }
 
     public static class StageResult {
