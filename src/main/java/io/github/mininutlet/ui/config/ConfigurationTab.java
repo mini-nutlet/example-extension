@@ -133,24 +133,34 @@ public class ConfigurationTab extends JPanel {
 
         variableTablePanel.setDetectionRulePanel(detectionRulesPanel);
 
+        // Extraction Rules
+        gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), true);
         gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, extractionRulePanel, true);
+
+        // Payload
         gbc.insets = new Insets(12, 0, 0, 0);
         addRow(rightPanel, gbc, new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"), true);
+        gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, variableTablePanel, true);
-        gbc.insets = new Insets(12, 0, 0, 0);
-        addRow(rightPanel, gbc, new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"), true);
+        gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, encoderChainPanel, true);
+
+        // Attack Settings
         gbc.insets = new Insets(12, 0, 0, 0);
         addRow(rightPanel, gbc, new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), true);
+        gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, attackSettingsPanel, true);
 
+        // Vertical glue + Start Attack
+        gbc.insets = new Insets(0, 0, 0, 0);
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         rightPanel.add(Box.createVerticalGlue(), gbc);
 
         gbc.weighty = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(12, 0, 0, 0);
         addRow(rightPanel, gbc, startBtn, false);
 
