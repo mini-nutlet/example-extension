@@ -34,9 +34,10 @@ public class BurpExtender implements BurpExtension {
 
         encodingChain = new EncodingChain();
         detectionEngine = new DetectionEngine();
-        configurationTab = new ConfigurationTab(encodingChain, detectionEngine);
+        configurationTab = new ConfigurationTab(api, encodingChain, detectionEngine);
 
         configurationTab.setOnStartAttack(() -> startAttack());
+        configurationTab.createDefaultFlow();
 
         api.userInterface().registerSuiteTab("Chain Brute Force", configurationTab);
         registerContextMenu();

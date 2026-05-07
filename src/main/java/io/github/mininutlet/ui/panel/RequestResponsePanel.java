@@ -1,49 +1,56 @@
 package io.github.mininutlet.ui.panel;
 
+import burp.api.montoya.core.ByteArray;
+import burp.api.montoya.http.message.requests.HttpRequest;
+import burp.api.montoya.http.message.responses.HttpResponse;
+import burp.api.montoya.ui.editor.HttpRequestEditor;
+import burp.api.montoya.ui.editor.HttpResponseEditor;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class RequestResponsePanel extends JPanel {
 
     private final JTabbedPane tabbedPane;
-    private final JTextArea requestArea;
-    private final JTextArea responseArea;
+    private final HttpRequestEditor requestEditor;
+    private final HttpResponseEditor responseEditor;
 
-    public RequestResponsePanel() {
+    public RequestResponsePanel(HttpRequestEditor requestEditor, HttpResponseEditor responseEditor) {
+        this.requestEditor = requestEditor;
+        this.responseEditor = responseEditor;
         setLayout(new BorderLayout());
         tabbedPane = new JTabbedPane(JTabbedPane.TOP);
 
-        requestArea = new JTextArea();
-        requestArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        requestArea.setEditable(true);
-        requestArea.setTabSize(4);
-
-        responseArea = new JTextArea();
-        responseArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        responseArea.setEditable(false);
-        responseArea.setTabSize(4);
-
-        tabbedPane.addTab("Requests", new JScrollPane(requestArea));
-        tabbedPane.addTab("Response", new JScrollPane(responseArea));
+        tabbedPane.addTab("Requests", requestEditor.uiComponent());
+        tabbedPane.addTab("Response", responseEditor.uiComponent());
 
         add(tabbedPane, BorderLayout.CENTER);
     }
 
     public String getRequestText() {
-        return requestArea.getText();
+        HttpRequest req = requestEditor.getRequest();
+        return req != null ? req.toString() : "";
     }
 
     public void setRequestText(String text) {
-        requestArea.setText(text != null ? text : "");
-    }
-
-    public String getResponseText() {
-        return responseArea.getText();
+        if (text != null && !text.isEmpty()) {
+            requestEditor.setRequest(HttpRequest.httpRequest(ByteArray.byteArray(text.getBytes())));
+        }
     }
 
     public void setResponseText(String text) {
-        responseArea.setText(text != null ? text : "");
-        tabbedPane.setSelectedIndex(1);
+        if (text != null && !text.isEmpty()) {
+            responseEditor.setResponse(HttpResponse.httpResponse(ByteArray.byteArray(text.getBytes())));
+            tabbedPane.setSelectedIndex(1);
+        }
+    }
+
+    public void clearRequest() {
+        requestEditor.setRequest(null);
+    }
+
+    public void clearResponse() {
+        responseEditor.setResponse(null);
     }
 
     public void showRequestTab() {

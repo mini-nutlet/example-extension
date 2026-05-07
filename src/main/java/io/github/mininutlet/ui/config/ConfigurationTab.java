@@ -1,5 +1,8 @@
 package io.github.mininutlet.ui.config;
 
+import burp.api.montoya.MontoyaApi;
+import burp.api.montoya.ui.editor.HttpRequestEditor;
+import burp.api.montoya.ui.editor.HttpResponseEditor;
 import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.common.SectionSeparator;
 import io.github.mininutlet.core.DetectionEngine;
@@ -31,14 +34,17 @@ public class ConfigurationTab extends JPanel {
     private Stage currentStage;
     private Runnable onStartAttack;
 
-    public ConfigurationTab(EncodingChain encodingChain, DetectionEngine detectionEngine) {
+    public ConfigurationTab(MontoyaApi api, EncodingChain encodingChain, DetectionEngine detectionEngine) {
         this.encodingChain = encodingChain;
         this.detectionEngine = detectionEngine;
         setLayout(new BorderLayout());
 
+        HttpRequestEditor requestEditor = api.userInterface().createHttpRequestEditor();
+        HttpResponseEditor responseEditor = api.userInterface().createHttpResponseEditor();
+
         flowTabBar = new FlowTabBar();
         stageTabBar = new StageTabBar();
-        requestResponsePanel = new RequestResponsePanel();
+        requestResponsePanel = new RequestResponsePanel(requestEditor, responseEditor);
         variableTablePanel = new VariableTablePanel();
         encoderChainPanel = new EncoderChainPanel(encodingChain);
         extractionRulePanel = new ExtractionRulePanel();
@@ -79,7 +85,7 @@ public class ConfigurationTab extends JPanel {
             currentFlow = null;
             currentStage = null;
             stageTabBar.clear();
-            requestResponsePanel.setRequestText("");
+            requestResponsePanel.clearRequest();
         });
 
         stageTabBar.setOnStageSelected(stage -> {
@@ -164,6 +170,12 @@ public class ConfigurationTab extends JPanel {
                 stage.getVariables().add(new Variable(varName, VariableType.FIXED));
             }
         }
+    }
+
+    public void createDefaultFlow() {
+        Flow flow = new Flow("Flow 1");
+        flow.addStage("Stage 1");
+        flowTabBar.addFlowTab(flow);
     }
 
     public Flow getCurrentFlow() {
