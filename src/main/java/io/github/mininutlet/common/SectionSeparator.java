@@ -11,7 +11,7 @@ public class SectionSeparator extends JPanel {
 
         JSeparator separator = new JSeparator(SwingConstants.HORIZONTAL);
         add(separator);
-        add(Box.createVerticalStrut(2));
+        add(Box.createVerticalStrut(6));
 
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD));

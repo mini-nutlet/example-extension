@@ -74,7 +74,7 @@ public class VariableTablePanel extends JPanel {
         gbc.gridx = 2; gbc.weightx = 1.0;
         editPanel.add(valueField, gbc);
 
-        add(editPanel, BorderLayout.SOUTH);
+        add(editPanel, BorderLayout.NORTH);
 
         table.getSelectionModel().addListSelectionListener(e -> {
             int row = table.getSelectedRow();
@@ -93,7 +93,7 @@ public class VariableTablePanel extends JPanel {
     public void setDetectionRulePanel(JComponent detectionRulePanel) {
         JPanel centerPanel = (JPanel) ((BorderLayout) getLayout()).getLayoutComponent(BorderLayout.CENTER);
         if (centerPanel != null) {
-            centerPanel.add(detectionRulePanel, BorderLayout.SOUTH);
+            centerPanel.add(detectionRulePanel, BorderLayout.NORTH);
             centerPanel.revalidate();
         }
     }
