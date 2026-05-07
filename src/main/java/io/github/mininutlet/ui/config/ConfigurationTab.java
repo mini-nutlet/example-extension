@@ -134,6 +134,7 @@ public class ConfigurationTab extends JPanel {
         variableTablePanel.setDetectionRulePanel(detectionRulesPanel);
 
         addRow(rightPanel, gbc, new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), true);
+        gbc.insets = new Insets(0, 0, 0, 0);
         addRow(rightPanel, gbc, extractionRulePanel, true);
         gbc.insets = new Insets(12, 0, 0, 0);
         addRow(rightPanel, gbc, new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"), true);
