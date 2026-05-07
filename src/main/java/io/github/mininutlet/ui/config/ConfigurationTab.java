@@ -52,7 +52,7 @@ public class ConfigurationTab extends JPanel {
         detectionRulesPanel = new DetectionRulesPanel(detectionEngine);
 
         startBtn = new BurpStyleButton("Start Attack");
-        startBtn.setPreferredSize(new Dimension(120, 28));
+        startBtn.setPreferredSize(new Dimension(140, 30));
         startBtn.setForeground(Color.WHITE);
         startBtn.setBackground(new Color(200, 50, 10));
         startBtn.addActionListener(e -> { if (onStartAttack != null) onStartAttack.run(); });
@@ -64,11 +64,6 @@ public class ConfigurationTab extends JPanel {
     private void setupTopArea() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.add(flowTabBar, BorderLayout.CENTER);
-
-        JPanel btnLine = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 2));
-        btnLine.add(startBtn);
-        topPanel.add(btnLine, BorderLayout.EAST);
-
         add(topPanel, BorderLayout.NORTH);
 
         flowTabBar.setOnFlowSelected(flow -> refreshFlowView(flow));
@@ -132,6 +127,10 @@ public class ConfigurationTab extends JPanel {
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
         rightPanel.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
 
+        JPanel startWrapper = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        startWrapper.add(startBtn);
+        rightPanel.add(startWrapper);
+        rightPanel.add(Box.createVerticalStrut(6));
         rightPanel.add(new SectionSeparator("Extraction Rules"));
         rightPanel.add(extractionRulePanel);
         rightPanel.add(Box.createVerticalStrut(6));
