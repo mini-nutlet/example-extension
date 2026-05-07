@@ -21,6 +21,7 @@ public class AttackDialog extends JDialog {
     private final JButton pauseBtn;
     private final JButton stopBtn;
 
+    private final JTabbedPane centerTab;
     private final JTable resultTable;
     private final ResultTableModel resultModel;
     private final JTable stageOverviewTable;
@@ -31,6 +32,7 @@ public class AttackDialog extends JDialog {
     private final JTextArea origResponseViewer;
     private final JTextArea modDiffRequestViewer;
     private final JTextArea modDiffResponseViewer;
+    private final JTabbedPane reqRespTab;
 
     private int totalRequests;
     private int completedRequests;
@@ -70,7 +72,7 @@ public class AttackDialog extends JDialog {
         add(progressPanel, BorderLayout.NORTH);
 
         // --- Center: Results + Detail tabs ---
-        JTabbedPane centerTab = new JTabbedPane(JTabbedPane.TOP);
+        centerTab = new JTabbedPane(JTabbedPane.TOP);
 
         // Results tab
         resultModel = new ResultTableModel();
@@ -100,7 +102,7 @@ public class AttackDialog extends JDialog {
         stagePanel.add(new JScrollPane(stageOverviewTable));
         detailPanel.add(stagePanel, BorderLayout.NORTH);
 
-        JTabbedPane reqRespTab = new JTabbedPane(JTabbedPane.TOP);
+        reqRespTab = new JTabbedPane(JTabbedPane.TOP);
         reqRespTab.addTab("Request", new JScrollPane(requestViewer));
         reqRespTab.addTab("Response", new JScrollPane(responseViewer));
 
@@ -271,6 +273,7 @@ public class AttackDialog extends JDialog {
                         isTarget);
             }
         }
+        centerTab.setSelectedIndex(1);
     }
 
     private void showStageDetail() {
