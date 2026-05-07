@@ -63,7 +63,7 @@ public class ExtractionRulePanel extends JPanel {
 
     private void showAddRuleDialog() {
         JDialog dlg = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Add Extraction Rule", true);
-        dlg.setSize(420, 260);
+        dlg.setSize(440, 360);
         dlg.setLocationRelativeTo(this);
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -75,16 +75,45 @@ public class ExtractionRulePanel extends JPanel {
         JTextField varField = new JTextField(15);
         JComboBox<String> typeCombo = new JComboBox<>(new String[]{"REGEX","JSONPATH","XPATH","HEADER","COOKIE"});
         JTextField exprField = new JTextField(20);
+        JTextArea previewArea = new JTextArea(3, 20);
+        previewArea.setEditable(false);
+
+        javax.swing.Timer debounceTimer = new javax.swing.Timer(500, null);
+        debounceTimer.setRepeats(false);
+        exprField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            void schedule() { debounceTimer.restart(); }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { schedule(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { schedule(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { schedule(); }
+        });
+        debounceTimer.addActionListener(ev -> {
+            String expr = exprField.getText().trim();
+            ExtractType type = ExtractType.valueOf((String) typeCombo.getSelectedItem());
+            String varName = varField.getText().trim();
+            if (expr.isEmpty() || varName.isEmpty()) { previewArea.setText(""); return; }
+            try {
+                ExtractionRule tempRule = new ExtractionRule(varName, type, expr, "");
+                String sample = getStageBaselineResponse((String) stageCombo.getSelectedItem());
+                if (sample != null && !sample.isEmpty()) {
+                    var vars = extractor.extract(sample, Collections.singletonList(tempRule), sample);
+                    previewArea.setText(vars.getOrDefault(varName, "(no match)"));
+                } else {
+                    previewArea.setText("(no response available for preview)");
+                }
+            } catch (Exception ex) {
+                previewArea.setText("(expression error)");
+            }
+        });
 
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        panel.add(new JLabel("Stage"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        panel.add(stageCombo, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
         panel.add(new JLabel("Variable Name"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
         panel.add(varField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        panel.add(new JLabel("Stage"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        panel.add(stageCombo, gbc);
 
         gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;
         panel.add(new JLabel("Type"), gbc);
@@ -96,6 +125,11 @@ public class ExtractionRulePanel extends JPanel {
         gbc.gridx = 1; gbc.weightx = 1.0;
         panel.add(exprField, gbc);
 
+        gbc.gridx = 0; gbc.gridy = 4; gbc.weightx = 0;
+        panel.add(new JLabel("Preview"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        panel.add(new JScrollPane(previewArea), gbc);
+
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton okBtn = new JButton("Apply");
         JButton cancelBtn = new JButton("Cancel");
@@ -103,18 +137,23 @@ public class ExtractionRulePanel extends JPanel {
             String varName = varField.getText().trim();
             String expr = exprField.getText().trim();
             if (varName.isEmpty() || expr.isEmpty()) { return; }
+            debounceTimer.stop();
             ExtractType type = ExtractType.valueOf((String) typeCombo.getSelectedItem());
             String stage = (String) stageCombo.getSelectedItem();
             model.addRule(new ExtractionRule(varName, type, expr, stage != null ? stage : ""));
             dlg.dispose();
         });
-        cancelBtn.addActionListener(ev -> dlg.dispose());
+        cancelBtn.addActionListener(ev -> { debounceTimer.stop(); dlg.dispose(); });
         btnPanel.add(okBtn);
         btnPanel.add(cancelBtn);
 
         dlg.add(panel, BorderLayout.CENTER);
         dlg.add(btnPanel, BorderLayout.SOUTH);
         dlg.setVisible(true);
+    }
+
+    private String getStageBaselineResponse(String stageName) {
+        return null;
     }
 
     public void setRules(List<ExtractionRule> rules) { model.setRules(rules); }
