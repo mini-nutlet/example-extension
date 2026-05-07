@@ -1,6 +1,5 @@
 package io.github.mininutlet.ui.panel;
 
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.core.ResponseExtractor;
 import io.github.mininutlet.model.ExtractType;
 import io.github.mininutlet.model.ExtractionRule;
@@ -42,14 +41,14 @@ public class ExtractionRulePanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton addBtn = new BurpStyleButton("Add");
+        JButton addBtn = new JButton("Add");
         addBtn.setPreferredSize(BTN_SIZE); addBtn.setMinimumSize(BTN_SIZE); addBtn.setMaximumSize(BTN_SIZE);
         addBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         addBtn.addActionListener(e -> showAddRuleDialog());
         leftBtnPanel.add(addBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
-        BurpStyleButton removeBtn = new BurpStyleButton("Remove");
+        JButton removeBtn = new JButton("Remove");
         removeBtn.setPreferredSize(BTN_SIZE); removeBtn.setMinimumSize(BTN_SIZE); removeBtn.setMaximumSize(BTN_SIZE);
         removeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         removeBtn.addActionListener(e -> { int row = table.getSelectedRow(); if (row >= 0) model.removeRule(row); });

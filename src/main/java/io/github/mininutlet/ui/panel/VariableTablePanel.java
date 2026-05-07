@@ -1,6 +1,5 @@
 package io.github.mininutlet.ui.panel;
 
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.model.Variable;
 import io.github.mininutlet.model.VariableType;
 
@@ -34,7 +33,7 @@ public class VariableTablePanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton fillBtn = new BurpStyleButton("Fill");
+        JButton fillBtn = new JButton("Fill");
         fillBtn.setPreferredSize(BTN_SIZE);
         fillBtn.setMinimumSize(BTN_SIZE);
         fillBtn.setMaximumSize(BTN_SIZE);
@@ -43,7 +42,7 @@ public class VariableTablePanel extends JPanel {
         leftBtnPanel.add(fillBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
-        BurpStyleButton browseBtn = new BurpStyleButton("Browse");
+        JButton browseBtn = new JButton("Browse");
         browseBtn.setPreferredSize(BTN_SIZE);
         browseBtn.setMinimumSize(BTN_SIZE);
         browseBtn.setMaximumSize(BTN_SIZE);

@@ -3,7 +3,6 @@ package io.github.mininutlet.ui.config;
 import burp.api.montoya.MontoyaApi;
 import burp.api.montoya.ui.editor.HttpRequestEditor;
 import burp.api.montoya.ui.editor.HttpResponseEditor;
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.common.SectionSeparator;
 import io.github.mininutlet.core.DetectionEngine;
 import io.github.mininutlet.core.EncodingChain;
@@ -26,7 +25,7 @@ public class ConfigurationTab extends JPanel {
     private final ExtractionRulePanel extractionRulePanel;
     private final AttackSettingsPanel attackSettingsPanel;
     private final DetectionRulesPanel detectionRulesPanel;
-    private final BurpStyleButton startBtn;
+    private final JButton startBtn;
     private final EncodingChain encodingChain;
     private final DetectionEngine detectionEngine;
 
@@ -51,7 +50,7 @@ public class ConfigurationTab extends JPanel {
         attackSettingsPanel = new AttackSettingsPanel();
         detectionRulesPanel = new DetectionRulesPanel(detectionEngine);
 
-        startBtn = new BurpStyleButton("Start Attack");
+        startBtn = new JButton("Start Attack");
         startBtn.setPreferredSize(new Dimension(140, 30));
         startBtn.setForeground(Color.WHITE);
         startBtn.setBackground(new Color(200, 50, 10));

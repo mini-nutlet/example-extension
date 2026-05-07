@@ -1,11 +1,9 @@
 package io.github.mininutlet.ui.progress;
 
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.model.AttackResult;
 
 import javax.swing.*;
 import java.awt.*;
-import java.lang.reflect.Method;
 
 public class ProgressDialog extends JDialog {
 
@@ -49,7 +47,10 @@ public class ProgressDialog extends JDialog {
         detailBtn = new JButton("View Detail");
         detailBtn.setEnabled(false);
 
-        BurpStyleButton.equalizeWidth(pauseBtn, stopBtn, detailBtn);
+        Dimension btnSize = new Dimension(100, 28);
+        pauseBtn.setPreferredSize(btnSize);
+        stopBtn.setPreferredSize(btnSize);
+        detailBtn.setPreferredSize(btnSize);
 
         JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
         centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));

@@ -1,6 +1,5 @@
 package io.github.mininutlet.ui.panel;
 
-import io.github.mininutlet.common.BurpStyleButton;
 import io.github.mininutlet.core.EncodingChain;
 import io.github.mininutlet.encoders.Base64Encoder;
 import io.github.mininutlet.encoders.GzipEncoder;
@@ -41,14 +40,14 @@ public class EncoderChainPanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton addBtn = new BurpStyleButton("Add");
+        JButton addBtn = new JButton("Add");
         addBtn.setPreferredSize(BTN_SIZE); addBtn.setMinimumSize(BTN_SIZE); addBtn.setMaximumSize(BTN_SIZE);
         addBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         addBtn.addActionListener(e -> showEncoderSelector());
         leftBtnPanel.add(addBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
-        BurpStyleButton removeBtn = new BurpStyleButton("Remove");
+        JButton removeBtn = new JButton("Remove");
         removeBtn.setPreferredSize(BTN_SIZE); removeBtn.setMinimumSize(BTN_SIZE); removeBtn.setMaximumSize(BTN_SIZE);
         removeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         removeBtn.addActionListener(e -> {
@@ -61,7 +60,7 @@ public class EncoderChainPanel extends JPanel {
         leftBtnPanel.add(removeBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
-        BurpStyleButton clearBtn = new BurpStyleButton("Clear");
+        JButton clearBtn = new JButton("Clear");
         clearBtn.setPreferredSize(BTN_SIZE); clearBtn.setMinimumSize(BTN_SIZE); clearBtn.setMaximumSize(BTN_SIZE);
         clearBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         clearBtn.addActionListener(e -> {
