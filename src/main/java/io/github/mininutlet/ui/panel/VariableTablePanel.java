@@ -43,9 +43,8 @@ public class VariableTablePanel extends JPanel {
         leftBtnPanel.add(fillBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
-        JButton browseBtn = new JButton("Browse");
-        browseBtn.setPreferredSize(BTN_SIZE); browseBtn.setMinimumSize(BTN_SIZE); browseBtn.setMaximumSize(BTN_SIZE);
-        browseBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JButton browseBtn = new JButton("Open");
+        browseBtn.setPreferredSize(new Dimension(60, 24));
         browseBtn.addActionListener(e -> browseFile());
         leftBtnPanel.add(browseBtn);
 
@@ -57,22 +56,27 @@ public class VariableTablePanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel pathLabel = new JLabel("Path");
-        pathLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 3; gbc.weightx = 1.0;
-        editPanel.add(pathLabel, gbc);
-        gbc.gridwidth = 1;
-
-        payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
-        payloadCombo.setPreferredSize(new Dimension(130, 24));
-        payloadCombo.addActionListener(e -> {});
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
-        editPanel.add(payloadCombo, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        editPanel.add(new JLabel("Path"), gbc);
 
         valueField = new JTextField(15);
-        valueField.setPreferredSize(new Dimension(180, 24));
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        valueField.setPreferredSize(new Dimension(150, 24));
+        gbc.gridx = 1; gbc.weightx = 1.0;
         editPanel.add(valueField, gbc);
+
+        gbc.gridx = 2; gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        editPanel.add(browseBtn, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        editPanel.add(new JLabel("Type"), gbc);
+
+        payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
+        payloadCombo.setPreferredSize(new Dimension(150, 24));
+        payloadCombo.addActionListener(e -> {});
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        editPanel.add(payloadCombo, gbc);
 
         add(editPanel, BorderLayout.NORTH);
 
