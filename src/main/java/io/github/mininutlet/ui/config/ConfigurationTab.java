@@ -67,7 +67,7 @@ public class ConfigurationTab extends JPanel {
 
         JPanel btnLine = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 2));
         btnLine.add(startBtn);
-        topPanel.add(btnLine, BorderLayout.SOUTH);
+        topPanel.add(btnLine, BorderLayout.EAST);
 
         add(topPanel, BorderLayout.NORTH);
 
