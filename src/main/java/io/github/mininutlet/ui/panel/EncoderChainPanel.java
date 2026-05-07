@@ -39,7 +39,7 @@ public class EncoderChainPanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton addBtn = new BurpStyleButton("Add Encoder");
+        BurpStyleButton addBtn = new BurpStyleButton("Add");
         addBtn.setPreferredSize(BTN_SIZE);
         addBtn.setMinimumSize(BTN_SIZE);
         addBtn.setMaximumSize(BTN_SIZE);

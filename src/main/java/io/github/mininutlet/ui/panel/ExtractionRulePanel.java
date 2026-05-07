@@ -34,7 +34,7 @@ public class ExtractionRulePanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        BurpStyleButton addBtn = new BurpStyleButton("Add Rule");
+        BurpStyleButton addBtn = new BurpStyleButton("Add");
         addBtn.setPreferredSize(BTN_SIZE); addBtn.setMinimumSize(BTN_SIZE); addBtn.setMaximumSize(BTN_SIZE);
         addBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         addBtn.addActionListener(e -> showAddRuleDialog());
