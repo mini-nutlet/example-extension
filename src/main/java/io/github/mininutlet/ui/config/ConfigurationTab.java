@@ -147,6 +147,10 @@ public class ConfigurationTab extends JPanel {
         addRow(rightPanel, gbc, new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), true);
         addRow(rightPanel, gbc, attackSettingsPanel, true);
 
+        gbc.weighty = 1.0;
+        gbc.fill = GridBagConstraints.BOTH;
+        rightPanel.add(Box.createVerticalGlue(), gbc);
+
         JScrollPane rightScroll = new JScrollPane(rightPanel);
         rightScroll.setPreferredSize(new Dimension(350, 400));
         mainSplit.setRightComponent(rightScroll);

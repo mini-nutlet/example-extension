@@ -35,7 +35,7 @@ public class EncoderChainPanel extends JPanel {
         table.getColumnModel().getColumn(0).setMinWidth(50);
         table.getColumnModel().getColumn(0).setMaxWidth(60);
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(200, 60));
+        scrollPane.setPreferredSize(new Dimension(200, 100));
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel leftBtnPanel = new JPanel();

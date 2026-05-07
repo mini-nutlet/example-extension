@@ -28,7 +28,7 @@ public class VariableTablePanel extends JPanel {
 
         JPanel centerPanel = new JPanel(new BorderLayout(0, 4));
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(280, 80));
+        scrollPane.setPreferredSize(new Dimension(280, 100));
         centerPanel.add(scrollPane, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
