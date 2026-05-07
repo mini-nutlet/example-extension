@@ -36,14 +36,13 @@ public class ProgressDialog extends JDialog {
         progressBar.setPreferredSize(new Dimension(400, 25));
 
         statsLabel = new JLabel("Ready...");
-        statsLabel.setFont(statsLabel.getFont().deriveFont(Font.PLAIN, 12));
+        statsLabel.setFont(statsLabel.getFont().deriveFont(Font.PLAIN));
 
         elapsedLabel = new JLabel("Elapsed: 00:00 | ETA: --:--");
-        elapsedLabel.setFont(elapsedLabel.getFont().deriveFont(Font.PLAIN, 11));
+        elapsedLabel.setFont(elapsedLabel.getFont().deriveFont(Font.PLAIN));
 
         logArea = new JTextArea(8, 40);
         logArea.setEditable(false);
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
 
         pauseBtn = new JButton("Pause");
         stopBtn = new JButton("Stop");

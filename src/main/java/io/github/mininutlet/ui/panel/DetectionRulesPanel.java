@@ -18,7 +18,6 @@ public class DetectionRulesPanel extends JPanel {
         setLayout(new FlowLayout(FlowLayout.LEFT, 5, 2));
 
         JLabel label = new JLabel("Rule");
-        label.setFont(new Font("Dialog", Font.PLAIN, 12));
         label.setPreferredSize(new Dimension(35, 24));
         add(label);
 
@@ -27,7 +26,6 @@ public class DetectionRulesPanel extends JPanel {
             ruleNames.add(rule.name());
         }
         ruleCombo = new JComboBox<>(ruleNames.toArray(new String[0]));
-        ruleCombo.setFont(new Font("Dialog", Font.PLAIN, 12));
         ruleCombo.setPreferredSize(new Dimension(180, 24));
         ruleCombo.setSelectedIndex(0);
         add(ruleCombo);

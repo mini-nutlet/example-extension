@@ -25,8 +25,6 @@ public class ExtractionRulePanel extends JPanel {
         model = new ExtractionTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
-        table.setFont(new Font("Dialog", Font.PLAIN, 12));
-        table.getTableHeader().setFont(new Font("Dialog", Font.PLAIN, 12));
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(280, 80));
         add(scrollPane, BorderLayout.CENTER);
@@ -86,11 +84,9 @@ public class ExtractionRulePanel extends JPanel {
         }
         ExtractionRule rule = model.getRuleAt(row);
         JTextArea inputArea = new JTextArea(10, 50);
-        inputArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
         inputArea.setText("Paste a sample response here...");
         JTextArea resultArea = new JTextArea(3, 50);
         resultArea.setEditable(false);
-        resultArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
 
         JPanel mainPanel = new JPanel(new BorderLayout(0, 5));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));

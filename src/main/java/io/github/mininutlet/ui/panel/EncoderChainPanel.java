@@ -31,7 +31,6 @@ public class EncoderChainPanel extends JPanel {
 
         listModel = new DefaultListModel<>();
         encoderList = new JList<>(listModel);
-        encoderList.setFont(new Font("Dialog", Font.PLAIN, 12));
         JScrollPane scrollPane = new JScrollPane(encoderList);
         scrollPane.setPreferredSize(new Dimension(200, 60));
         add(scrollPane, BorderLayout.CENTER);

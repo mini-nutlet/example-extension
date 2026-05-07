@@ -10,7 +10,7 @@ public class SectionSeparator extends JPanel {
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
 
         JLabel label = new JLabel(title);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 12));
+        label.setFont(label.getFont().deriveFont(Font.BOLD));
         label.setForeground(UIManager.getColor("Label.foreground"));
         label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
 

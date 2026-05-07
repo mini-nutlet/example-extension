@@ -139,7 +139,7 @@ public class DetailDialog extends JDialog {
     private JTextArea createMonospacedArea() {
         JTextArea area = new JTextArea();
         area.setEditable(false);
-        area.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, area.getFont().getSize()));
         return area;
     }
 

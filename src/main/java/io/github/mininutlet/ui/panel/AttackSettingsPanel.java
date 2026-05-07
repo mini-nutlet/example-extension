@@ -20,12 +20,10 @@ public class AttackSettingsPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         threadSpinner = new JSpinner(new SpinnerNumberModel(5, 1, 50, 1));
-        threadSpinner.setFont(new Font("Dialog", Font.PLAIN, 12));
         delayField = createField("0");
         sleepAfterField = createField("0");
         sleepDurationField = createField("0");
         retrySpinner = new JSpinner(new SpinnerNumberModel(3, 0, 10, 1));
-        retrySpinner.setFont(new Font("Dialog", Font.PLAIN, 12));
 
         Dimension fieldSize = new Dimension(80, 24);
         delayField.setPreferredSize(fieldSize);
@@ -40,14 +38,11 @@ public class AttackSettingsPanel extends JPanel {
     }
 
     private JTextField createField(String text) {
-        JTextField f = new JTextField(text, 6);
-        f.setFont(new Font("Dialog", Font.PLAIN, 12));
-        return f;
+        return new JTextField(text, 6);
     }
 
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font("Dialog", Font.PLAIN, 12));
         label.setHorizontalAlignment(SwingConstants.LEFT);
         return label;
     }

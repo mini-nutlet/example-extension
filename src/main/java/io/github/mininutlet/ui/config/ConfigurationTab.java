@@ -55,7 +55,7 @@ public class ConfigurationTab extends JPanel {
         startBtn.setPreferredSize(new Dimension(120, 32));
         startBtn.setForeground(Color.WHITE);
         startBtn.setBackground(new Color(200, 50, 10));
-        startBtn.setFont(new Font("Dialog", Font.BOLD, 12));
+        startBtn.setFont(startBtn.getFont().deriveFont(Font.BOLD));
         startBtn.addActionListener(e -> {
             if (onStartAttack != null) onStartAttack.run();
         });

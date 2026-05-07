@@ -113,7 +113,7 @@ public class FlowTabBar extends JPanel {
         JButton closeBtn = new JButton("\u2715");
         closeBtn.setPreferredSize(new Dimension(16, 16));
         closeBtn.setMargin(new Insets(0, 0, 0, 0));
-        closeBtn.setFont(new Font("Dialog", Font.PLAIN, 10));
+        closeBtn.setFont(closeBtn.getFont().deriveFont(closeBtn.getFont().getSize() * 0.75f));
         closeBtn.setUI(new BasicButtonUI());
         closeBtn.setContentAreaFilled(false);
         closeBtn.setBorderPainted(false);

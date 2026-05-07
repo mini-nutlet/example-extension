@@ -26,8 +26,6 @@ public class VariableTablePanel extends JPanel {
         model = new VariableTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
-        table.setFont(new Font("Dialog", Font.PLAIN, 12));
-        table.getTableHeader().setFont(new Font("Dialog", Font.PLAIN, 12));
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(280, 80));
         add(scrollPane, BorderLayout.CENTER);
@@ -75,7 +73,6 @@ public class VariableTablePanel extends JPanel {
 
         valueField = new JTextField(15);
         valueField.setPreferredSize(new Dimension(180, 24));
-        valueField.setFont(new Font("Dialog", Font.PLAIN, 12));
         gbc.gridx = 2; gbc.weightx = 1.0;
         editPanel.add(valueField, gbc);
 
