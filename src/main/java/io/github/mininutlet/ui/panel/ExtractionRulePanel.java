@@ -97,7 +97,7 @@ public class ExtractionRulePanel extends JPanel {
         panel.add(exprField, gbc);
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton okBtn = new JButton("OK");
+        JButton okBtn = new JButton("Apply");
         JButton cancelBtn = new JButton("Cancel");
         okBtn.addActionListener(ev -> {
             String varName = varField.getText().trim();
