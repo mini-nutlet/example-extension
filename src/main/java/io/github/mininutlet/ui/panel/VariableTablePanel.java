@@ -36,7 +36,7 @@ public class VariableTablePanel extends JPanel {
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
-        JButton fillBtn = new JButton("Fill");
+        JButton fillBtn = new JButton("Edit");
         fillBtn.setPreferredSize(BTN_SIZE); fillBtn.setMinimumSize(BTN_SIZE); fillBtn.setMaximumSize(BTN_SIZE);
         fillBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         fillBtn.addActionListener(e -> applyFill());
