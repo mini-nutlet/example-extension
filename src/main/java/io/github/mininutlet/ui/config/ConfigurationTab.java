@@ -135,7 +135,7 @@ public class ConfigurationTab extends JPanel {
         // Extraction Rules section
         gbc.insets = new Insets(0, 0, 0, 0);
         rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.insets = new Insets(12, 0, 0, 0);
         rightPanel.add(extractionRulePanel, gbc); gbc.gridy++;
 
         // Payload section (Path, Type, Detection Rule)

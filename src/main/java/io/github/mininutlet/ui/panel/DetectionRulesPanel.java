@@ -17,9 +17,6 @@ public class DetectionRulesPanel extends JPanel {
         this.engine = engine;
         setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
-        JLabel label = new JLabel("Detection Rule");
-        add(label);
-
         List<String> ruleNames = new ArrayList<>();
         for (DetectionRule rule : engine.getAllRules()) {
             ruleNames.add(rule.name());
