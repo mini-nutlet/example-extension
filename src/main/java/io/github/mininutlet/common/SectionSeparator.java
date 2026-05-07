@@ -17,8 +17,6 @@ public class SectionSeparator extends JPanel {
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         JLabel descLabel = new JLabel(description);
-        descLabel.setFont(descLabel.getFont().deriveFont(Font.PLAIN, descLabel.getFont().getSize() * 0.85f));
-        descLabel.setForeground(UIManager.getColor("Label.disabledForeground"));
         descLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         JPanel textPanel = new JPanel(new BorderLayout());
