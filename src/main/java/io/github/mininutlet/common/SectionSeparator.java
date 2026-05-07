@@ -5,21 +5,24 @@ import java.awt.*;
 
 public class SectionSeparator extends JPanel {
 
-    public SectionSeparator(String title) {
-        setLayout(new BorderLayout());
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-
-        JLabel label = new JLabel(title);
-        label.setFont(label.getFont().deriveFont(Font.BOLD));
-        label.setForeground(UIManager.getColor("Label.foreground"));
-        label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
+    public SectionSeparator(String title, String description) {
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
 
         JSeparator separator = new JSeparator(SwingConstants.HORIZONTAL);
+        separator.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel linePanel = new JPanel(new BorderLayout());
-        linePanel.add(separator, BorderLayout.CENTER);
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD));
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        add(label, BorderLayout.WEST);
-        add(linePanel, BorderLayout.CENTER);
+        JLabel descLabel = new JLabel(description);
+        descLabel.setFont(descLabel.getFont().deriveFont(Font.PLAIN, descLabel.getFont().getSize() * 0.85f));
+        descLabel.setForeground(UIManager.getColor("Label.disabledForeground"));
+        descLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        add(separator);
+        add(titleLabel);
+        add(descLabel);
     }
 }

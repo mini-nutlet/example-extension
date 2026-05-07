@@ -131,19 +131,19 @@ public class ConfigurationTab extends JPanel {
         startWrapper.add(startBtn);
         rightPanel.add(startWrapper);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Extraction Rules"));
+        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"));
         rightPanel.add(extractionRulePanel);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Payload"));
+        rightPanel.add(new SectionSeparator("Payload", "Configure payload source and detection rule"));
         rightPanel.add(detectionRulesPanel);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Variables"));
+        rightPanel.add(new SectionSeparator("Variables", "Define and fill <<VAR>> placeholders"));
         rightPanel.add(variableTablePanel);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Encoder Chain"));
+        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"));
         rightPanel.add(encoderChainPanel);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Attack Settings"));
+        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"));
         rightPanel.add(attackSettingsPanel);
 
         JScrollPane rightScroll = new JScrollPane(rightPanel);
