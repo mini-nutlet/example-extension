@@ -15,6 +15,15 @@ public class VariableTablePanel extends JPanel {
     private final JTable table;
     private final VariableTableModel model;
 
+    public interface VariableSelectionListener {
+        void onVariableSelected(Variable variable);
+    }
+    private VariableSelectionListener selectionListener;
+
+    public void setOnVariableSelected(VariableSelectionListener listener) {
+        this.selectionListener = listener;
+    }
+
     public VariableTablePanel() {
         setLayout(new BorderLayout(0, 0));
 
@@ -36,6 +45,15 @@ public class VariableTablePanel extends JPanel {
         editBtn.addActionListener(e -> applyEdit());
         leftPanel.add(editBtn);
         add(leftPanel, BorderLayout.WEST);
+
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int row = table.getSelectedRow();
+                if (row >= 0 && selectionListener != null) {
+                    selectionListener.onVariableSelected(model.getVariableAt(row));
+                }
+            }
+        });
     }
 
     private void applyEdit() {
@@ -107,6 +125,9 @@ public class VariableTablePanel extends JPanel {
             v.setFilled(!val.isEmpty());
             model.fireTableDataChanged();
             dlg.dispose();
+            if (selectionListener != null) {
+                selectionListener.onVariableSelected(v);
+            }
         });
         cancelBtn.addActionListener(ev -> dlg.dispose());
         btnPanel.add(applyBtn);

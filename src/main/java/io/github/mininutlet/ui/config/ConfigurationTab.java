@@ -174,6 +174,18 @@ public class ConfigurationTab extends JPanel {
 
         // Variables
         gbc.insets = new Insets(12, 0, 0, 0);
+        variableTablePanel.setOnVariableSelected(variable -> {
+            if (variable != null) {
+                pathTypeCombo.setSelectedItem(variable.getType());
+                String value = "";
+                switch (variable.getType()) {
+                    case FIXED: value = variable.getFixedValue(); break;
+                    case WORDLIST: value = variable.getPayloadPath(); break;
+                    case VARIABLE_POOL: value = variable.getPoolRef(); break;
+                }
+                pathValueField.setText(value != null ? value : "");
+            }
+        });
         rightPanel.add(wrapSection(
             new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"),
             variableTablePanel), gbc); gbc.gridy++;
@@ -211,9 +223,10 @@ public class ConfigurationTab extends JPanel {
     }
 
     private JPanel wrapSection(JComponent header, JComponent content) {
-        JPanel wrapper = new JPanel(new BorderLayout(0, 0));
-        wrapper.add(header, BorderLayout.NORTH);
-        wrapper.add(content, BorderLayout.CENTER);
+        JPanel wrapper = new JPanel();
+        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+        wrapper.add(header);
+        wrapper.add(content);
         return wrapper;
     }
 
