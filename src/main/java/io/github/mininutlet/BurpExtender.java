@@ -53,9 +53,12 @@ public class BurpExtender implements BurpExtension {
                     JMenuItem sendItem = new JMenuItem("Send to Chain Brute Force");
                     sendItem.addActionListener(e -> {
                         for (var rr : selected) {
-                            HttpRequest request = rr.request();
-                            String requestText = request.toString();
-                            SwingUtilities.invokeLater(() -> configurationTab.importRequest(requestText));
+                            String requestText = rr.request().toString();
+                            String responseText = rr.response() != null ? rr.response().toString() : "";
+                            if (requestText == null || requestText.isEmpty() || responseText == null || responseText.isEmpty()) {
+                                continue;
+                            }
+                            SwingUtilities.invokeLater(() -> configurationTab.importRequest(requestText, responseText));
                         }
                     });
                     items.add(sendItem);
@@ -79,6 +82,10 @@ public class BurpExtender implements BurpExtension {
         for (var stage : flow.getStages()) {
             if (stage.getRawRequest() == null || stage.getRawRequest().isEmpty()) {
                 JOptionPane.showMessageDialog(configurationTab, "Stage \"" + stage.getName() + "\" has no request", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (stage.getRawResponse() == null || stage.getRawResponse().isEmpty()) {
+                JOptionPane.showMessageDialog(configurationTab, "Stage \"" + stage.getName() + "\" has no baseline response. Import a request from proxy history.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             if (!stage.allVariablesFilled()) {

@@ -69,6 +69,20 @@ public class FlowTabBar extends JPanel {
         }
     }
 
+    public void closeFlowTab(Flow flow) {
+        if (flows.size() <= 1 && !flows.get(0).getStages().isEmpty() && flows.get(0).getStages().get(0).getRawRequest() != null) {
+            Flow newFlow = new Flow("Flow 1");
+            newFlow.addStage("Stage 1");
+            removeFlowTab(flow);
+            addFlowTab(newFlow);
+            return;
+        }
+        if (flows.size() <= 1) {
+            return;
+        }
+        removeFlowTab(flow);
+    }
+
     public void renameFlowTab(Flow flow, String newName) {
         int idx = flows.indexOf(flow);
         if (idx >= 0) {

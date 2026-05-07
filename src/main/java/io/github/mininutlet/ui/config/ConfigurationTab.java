@@ -81,30 +81,43 @@ public class ConfigurationTab extends JPanel {
             flowTabBar.addFlowTab(flow);
         });
         flowTabBar.setOnFlowClosed(flow -> {
-            flowTabBar.removeFlowTab(flow);
-            currentFlow = null;
-            currentStage = null;
-            stageTabBar.clear();
-            requestResponsePanel.clearRequest();
+            flowTabBar.closeFlowTab(flow);
+            Flow selected = flowTabBar.getSelectedFlow();
+            currentFlow = selected;
+            if (selected != null) {
+                stageTabBar.clear();
+                for (Stage stage : selected.getStages()) {
+                    stageTabBar.addStageTab(stage);
+                }
+                if (!selected.getStages().isEmpty()) {
+                    stageTabBar.selectStage(selected.getStages().get(0));
+                }
+            } else {
+                currentStage = null;
+                stageTabBar.clear();
+                requestResponsePanel.clearRequest();
+                requestResponsePanel.clearResponse();
+            }
         });
 
         stageTabBar.setOnStageSelected(stage -> {
             currentStage = stage;
             requestResponsePanel.setRequestText(stage.getRawRequest());
+            requestResponsePanel.setResponseText(stage.getRawResponse());
             variableTablePanel.setVariables(stage.getVariables());
             extractionRulePanel.setRules(stage.getExtractionRules());
         });
-        stageTabBar.setOnStageAdded(() -> {
-            if (currentFlow != null) {
-                int num = stageTabBar.getStages().size() + 1;
-                Stage stage = currentFlow.addStage("Stage " + num);
-                stageTabBar.addStageTab(stage);
-            }
-        });
         stageTabBar.setOnStageClosed((stage, index) -> {
-            currentFlow.removeStage(stage);
-            stageTabBar.removeStageTab(index);
+            stageTabBar.closeStageTab(stage, index);
             stageTabBar.refreshStageNames();
+            Stage selected = stageTabBar.getSelectedStage();
+            if (selected != null) {
+                currentStage = selected;
+                requestResponsePanel.setRequestText(selected.getRawRequest());
+                requestResponsePanel.setResponseText(selected.getRawResponse());
+                variableTablePanel.setVariables(selected.getVariables());
+                extractionRulePanel.setRules(selected.getExtractionRules());
+            }
         });
 
         add(flowTabBar, BorderLayout.NORTH);
@@ -147,17 +160,29 @@ public class ConfigurationTab extends JPanel {
         this.onStartAttack = callback;
     }
 
-    public void importRequest(String requestText) {
+    public void importRequest(String requestText, String responseText) {
         if (currentFlow == null) {
             Flow flow = new Flow("Flow 1");
             flowTabBar.addFlowTab(flow);
             currentFlow = flow;
         }
-        int num = stageTabBar.getStages().size() + 1;
-        Stage stage = currentFlow.addStage("Stage " + num);
-        stage.setRawRequest(requestText);
-        detectVariables(stage, requestText);
-        stageTabBar.addStageTab(stage);
+        var stages = currentFlow.getStages();
+        Stage targetStage = null;
+        if (!stages.isEmpty()) {
+            Stage lastStage = stages.get(stages.size() - 1);
+            if (lastStage.getRawRequest() == null || lastStage.getRawRequest().isEmpty()) {
+                targetStage = lastStage;
+            }
+        }
+        if (targetStage == null) {
+            int num = stages.size() + 1;
+            targetStage = currentFlow.addStage("Stage " + num);
+            stageTabBar.addStageTab(targetStage);
+        }
+        targetStage.setRawRequest(requestText);
+        targetStage.setRawResponse(responseText);
+        detectVariables(targetStage, requestText);
+        stageTabBar.selectStage(targetStage);
     }
 
     private void detectVariables(Stage stage, String requestText) {

@@ -9,6 +9,7 @@ public class Stage {
     private String name;
     private int order;
     private String rawRequest;
+    private String rawResponse;
     private List<Variable> variables = new ArrayList<>();
     private List<ExtractionRule> extractionRules = new ArrayList<>();
 
@@ -25,6 +26,8 @@ public class Stage {
     public void setOrder(int order) { this.order = order; }
     public String getRawRequest() { return rawRequest; }
     public void setRawRequest(String rawRequest) { this.rawRequest = rawRequest; }
+    public String getRawResponse() { return rawResponse; }
+    public void setRawResponse(String rawResponse) { this.rawResponse = rawResponse; }
     public List<Variable> getVariables() { return variables; }
     public List<ExtractionRule> getExtractionRules() { return extractionRules; }
 

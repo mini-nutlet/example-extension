@@ -16,7 +16,6 @@ public class StageTabBar extends JPanel {
     private final List<Stage> stages = new ArrayList<>();
     private Consumer<Stage> onStageSelected;
     private BiConsumer<Stage, Integer> onStageClosed;
-    private Runnable onStageAdded;
 
     public StageTabBar() {
         setLayout(new BorderLayout());
@@ -29,17 +28,6 @@ public class StageTabBar extends JPanel {
             }
         });
         add(tabbedPane, BorderLayout.CENTER);
-        addAddButton();
-    }
-
-    private void addAddButton() {
-        JButton addBtn = new JButton("+");
-        addBtn.setPreferredSize(new Dimension(24, 24));
-        addBtn.setToolTipText("Add new Stage");
-        addBtn.addActionListener(e -> {
-            if (onStageAdded != null) onStageAdded.run();
-        });
-        add(addBtn, BorderLayout.SOUTH);
     }
 
     public void setOnStageSelected(Consumer<Stage> onStageSelected) {
@@ -48,10 +36,6 @@ public class StageTabBar extends JPanel {
 
     public void setOnStageClosed(BiConsumer<Stage, Integer> onStageClosed) {
         this.onStageClosed = onStageClosed;
-    }
-
-    public void setOnStageAdded(Runnable onStageAdded) {
-        this.onStageAdded = onStageAdded;
     }
 
     public void addStageTab(Stage stage) {
@@ -71,6 +55,22 @@ public class StageTabBar extends JPanel {
                 tabbedPane.setTabComponentAt(i, createTabComponent(stages.get(i), i));
             }
         }
+    }
+
+    public void closeStageTab(Stage stage, int index) {
+        if (stages.size() <= 1) {
+            stage.setRawRequest(null);
+            stage.setRawResponse(null);
+            stage.getVariables().clear();
+            stage.getExtractionRules().clear();
+            tabbedPane.setTabComponentAt(index, createTabComponent(stage, index));
+            if (onStageSelected != null) {
+                onStageSelected.accept(stage);
+            }
+            return;
+        }
+        removeStageTab(index);
+        refreshStageNames();
     }
 
     public void clear() {
