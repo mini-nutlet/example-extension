@@ -26,7 +26,7 @@ public class VariableTablePanel extends JPanel {
         table = new JTable(model);
         table.setRowHeight(24);
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(280, 100));
+        scrollPane.setPreferredSize(new Dimension(280, 150));
         add(scrollPane, BorderLayout.CENTER);
 
         editPanel = new JPanel(new GridBagLayout());
@@ -62,6 +62,17 @@ public class VariableTablePanel extends JPanel {
 
         add(editPanel, BorderLayout.NORTH);
 
+        JPanel leftPanel = new JPanel();
+        leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+        leftPanel.setPreferredSize(new Dimension(55, 80));
+        JButton editBtn = new JButton("Edit");
+        editBtn.setPreferredSize(new Dimension(50, 24));
+        editBtn.setMaximumSize(new Dimension(50, 24));
+        editBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        editBtn.addActionListener(e -> applyFill());
+        leftPanel.add(editBtn);
+        add(leftPanel, BorderLayout.WEST);
+
         table.getSelectionModel().addListSelectionListener(e -> {
             int row = table.getSelectedRow();
             if (row >= 0) {
@@ -81,14 +92,6 @@ public class VariableTablePanel extends JPanel {
         editPanel.add(new JLabel("Detection Rule"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         editPanel.add(detectionRulePanel.getComponent(0), gbc);
-
-        JButton editBtn = new JButton("Edit");
-        editBtn.setPreferredSize(new Dimension(70, 24));
-        editBtn.addActionListener(e -> applyFill());
-        gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 0; gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        editPanel.add(editBtn, gbc);
-
         editPanel.revalidate();
     }
 
