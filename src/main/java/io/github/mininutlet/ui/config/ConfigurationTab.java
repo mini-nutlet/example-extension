@@ -142,9 +142,13 @@ public class ConfigurationTab extends JPanel {
         gbc.insets = new Insets(12, 0, 0, 0);
         rightPanel.add(new SectionSeparator("Payload", "Configure payload and detection"), gbc); gbc.gridy++;
 
+        Dimension labelSize = new Dimension(100, 24);
+
         gbc.insets = new Insets(2, 0, 2, 5);
         gbc.gridwidth = 1; gbc.weightx = 0; gbc.gridx = 0;
-        rightPanel.add(new JLabel("Path"), gbc);
+        JLabel pathLabel = new JLabel("Path");
+        pathLabel.setPreferredSize(labelSize);
+        rightPanel.add(pathLabel, gbc);
         pathValueField = new JTextField(20);
         gbc.gridx = 1; gbc.weightx = 1.0;
         rightPanel.add(pathValueField, gbc);
@@ -161,13 +165,17 @@ public class ConfigurationTab extends JPanel {
         rightPanel.add(openBtn, gbc); gbc.gridy++;
 
         gbc.gridx = 0; gbc.weightx = 0;
-        rightPanel.add(new JLabel("Type"), gbc);
+        JLabel typeLabel = new JLabel("Type");
+        typeLabel.setPreferredSize(labelSize);
+        rightPanel.add(typeLabel, gbc);
         pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         rightPanel.add(pathTypeCombo, gbc); gbc.gridy++;
 
         gbc.gridx = 0; gbc.weightx = 0; gbc.gridwidth = 1;
-        rightPanel.add(new JLabel("Detection Rule"), gbc);
+        JLabel drLabel = new JLabel("Detection Rule");
+        drLabel.setPreferredSize(labelSize);
+        rightPanel.add(drLabel, gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         rightPanel.add(detectionRulesPanel, gbc); gbc.gridy++;
 
