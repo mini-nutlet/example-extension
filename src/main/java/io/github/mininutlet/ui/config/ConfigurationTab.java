@@ -122,32 +122,56 @@ public class ConfigurationTab extends JPanel {
         leftPanel.add(requestResponsePanel, BorderLayout.CENTER);
         mainSplit.setLeftComponent(leftPanel);
 
-        JPanel rightPanel = new JPanel();
-        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        JPanel rightPanel = new JPanel(new GridBagLayout());
         rightPanel.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 0, 0, 0);
 
-        JPanel startWrapper = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        startWrapper.add(startBtn);
-        rightPanel.add(startWrapper);
-        rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"));
-        rightPanel.add(extractionRulePanel);
-        rightPanel.add(Box.createVerticalStrut(12));
-        rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"));
         variableTablePanel.setDetectionRulePanel(detectionRulesPanel);
-        rightPanel.add(variableTablePanel);
-        rightPanel.add(Box.createVerticalStrut(12));
-        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"));
-        rightPanel.add(encoderChainPanel);
-        rightPanel.add(Box.createVerticalStrut(12));
-        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"));
-        rightPanel.add(attackSettingsPanel);
+
+        addRow(rightPanel, gbc, startBtn, false);
+        gbc.insets = new Insets(6, 0, 0, 0);
+        addRow(rightPanel, gbc, new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), true);
+        addRow(rightPanel, gbc, extractionRulePanel, true);
+        gbc.insets = new Insets(12, 0, 0, 0);
+        addRow(rightPanel, gbc, new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"), true);
+        addRow(rightPanel, gbc, variableTablePanel, true);
+        gbc.insets = new Insets(12, 0, 0, 0);
+        addRow(rightPanel, gbc, new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"), true);
+        addRow(rightPanel, gbc, encoderChainPanel, true);
+        gbc.insets = new Insets(12, 0, 0, 0);
+        addRow(rightPanel, gbc, new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), true);
+        addRow(rightPanel, gbc, attackSettingsPanel, true);
 
         JScrollPane rightScroll = new JScrollPane(rightPanel);
-        rightScroll.setPreferredSize(new Dimension(340, 400));
+        rightScroll.setPreferredSize(new Dimension(350, 400));
         mainSplit.setRightComponent(rightScroll);
 
         add(mainSplit, BorderLayout.CENTER);
+    }
+
+    private void addRow(JPanel panel, GridBagConstraints gbc, JComponent comp, boolean fullWidth) {
+        gbc.gridwidth = 1;
+        if (fullWidth) {
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.weightx = 1.0;
+        }
+        panel.add(comp, gbc);
+        gbc.gridy++;
+    }
+
+    private void addRow(JPanel panel, GridBagConstraints gbc, JButton btn, boolean fullWidth) {
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.weightx = 1.0;
+        gbc.anchor = GridBagConstraints.EAST;
+        panel.add(btn, gbc);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.gridy++;
     }
 
     public void setOnStartAttack(Runnable callback) { this.onStartAttack = callback; }
