@@ -134,8 +134,8 @@ public class ConfigurationTab extends JPanel {
         rightPanel.add(extractionRulePanel);
         rightPanel.add(Box.createVerticalStrut(12));
         rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"));
+        variableTablePanel.setDetectionRulePanel(detectionRulesPanel);
         rightPanel.add(variableTablePanel);
-        rightPanel.add(detectionRulesPanel);
         rightPanel.add(Box.createVerticalStrut(12));
         rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"));
         rightPanel.add(encoderChainPanel);

@@ -25,27 +25,26 @@ public class VariableTablePanel extends JPanel {
         model = new VariableTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
+
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 4));
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(280, 80));
-        add(scrollPane, BorderLayout.CENTER);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+        add(centerPanel, BorderLayout.CENTER);
 
         JPanel leftBtnPanel = new JPanel();
         leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
         leftBtnPanel.setPreferredSize(new Dimension(120, 80));
 
         JButton fillBtn = new JButton("Fill");
-        fillBtn.setPreferredSize(BTN_SIZE);
-        fillBtn.setMinimumSize(BTN_SIZE);
-        fillBtn.setMaximumSize(BTN_SIZE);
+        fillBtn.setPreferredSize(BTN_SIZE); fillBtn.setMinimumSize(BTN_SIZE); fillBtn.setMaximumSize(BTN_SIZE);
         fillBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         fillBtn.addActionListener(e -> applyFill());
         leftBtnPanel.add(fillBtn);
         leftBtnPanel.add(Box.createVerticalStrut(3));
 
         JButton browseBtn = new JButton("Browse");
-        browseBtn.setPreferredSize(BTN_SIZE);
-        browseBtn.setMinimumSize(BTN_SIZE);
-        browseBtn.setMaximumSize(BTN_SIZE);
+        browseBtn.setPreferredSize(BTN_SIZE); browseBtn.setMinimumSize(BTN_SIZE); browseBtn.setMaximumSize(BTN_SIZE);
         browseBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         browseBtn.addActionListener(e -> browseFile());
         leftBtnPanel.add(browseBtn);
@@ -58,15 +57,15 @@ public class VariableTablePanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel payloadLabel = new JLabel("Path");
-        payloadLabel.setPreferredSize(new Dimension(55, 24));
-        payloadLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        JLabel pathLabel = new JLabel("Path");
+        pathLabel.setPreferredSize(new Dimension(55, 24));
+        pathLabel.setHorizontalAlignment(SwingConstants.LEFT);
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        editPanel.add(payloadLabel, gbc);
+        editPanel.add(pathLabel, gbc);
 
         payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
         payloadCombo.setPreferredSize(new Dimension(130, 24));
-        payloadCombo.addActionListener(e -> updateValueField());
+        payloadCombo.addActionListener(e -> {});
         gbc.gridx = 1; gbc.weightx = 0;
         editPanel.add(payloadCombo, gbc);
 
@@ -91,7 +90,12 @@ public class VariableTablePanel extends JPanel {
         });
     }
 
-    private void updateValueField() {
+    public void setDetectionRulePanel(JComponent detectionRulePanel) {
+        JPanel centerPanel = (JPanel) ((BorderLayout) getLayout()).getLayoutComponent(BorderLayout.CENTER);
+        if (centerPanel != null) {
+            centerPanel.add(detectionRulePanel, BorderLayout.SOUTH);
+            centerPanel.revalidate();
+        }
     }
 
     private void browseFile() {
@@ -101,8 +105,6 @@ public class VariableTablePanel extends JPanel {
             File f = chooser.getSelectedFile();
             if (f.isDirectory() || f.getName().endsWith(".pld")) {
                 valueField.setText(f.getAbsolutePath());
-            } else {
-                JOptionPane.showMessageDialog(this, "Please select a .pld file or a directory", "Invalid Selection", JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -123,42 +125,30 @@ public class VariableTablePanel extends JPanel {
         model.fireTableRowsUpdated(row, row);
     }
 
-    public void setVariables(List<Variable> variables) {
-        model.setVariables(variables);
-    }
-
-    public List<Variable> getVariables() {
-        return model.getVariables();
-    }
+    public void setVariables(List<Variable> variables) { model.setVariables(variables); }
+    public List<Variable> getVariables() { return model.getVariables(); }
 
     private static class VariableTableModel extends AbstractTableModel {
         private final String[] columns = {"Variable", "Payload", "Source/Value", "Filled"};
         private List<Variable> variables = new ArrayList<>();
-
-        void setVariables(List<Variable> vars) {
-            this.variables = vars;
-            fireTableDataChanged();
-        }
+        void setVariables(List<Variable> vars) { this.variables = vars; fireTableDataChanged(); }
         List<Variable> getVariables() { return variables; }
         Variable getVariableAt(int row) { return variables.get(row); }
-
         @Override public int getRowCount() { return variables.size(); }
         @Override public int getColumnCount() { return columns.length; }
         @Override public String getColumnName(int col) { return columns[col]; }
-
         @Override
         public Object getValueAt(int row, int col) {
             Variable v = variables.get(row);
             switch (col) {
                 case 0: return "<<" + v.getName() + ">>";
                 case 1: return v.getType().name();
-                case 2:
-                    switch (v.getType()) {
-                        case FIXED: return v.getFixedValue();
-                        case WORDLIST: return v.getPayloadPath();
-                        case VARIABLE_POOL: return v.getPoolRef();
-                        default: return "";
-                    }
+                case 2: switch (v.getType()) {
+                    case FIXED: return v.getFixedValue();
+                    case WORDLIST: return v.getPayloadPath();
+                    case VARIABLE_POOL: return v.getPoolRef();
+                    default: return "";
+                }
                 case 3: return v.isFilled() ? "\u2714" : "\u2718";
                 default: return "";
             }
