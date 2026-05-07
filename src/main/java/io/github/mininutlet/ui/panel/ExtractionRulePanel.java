@@ -7,7 +7,11 @@ import io.github.mininutlet.model.ExtractionRule;
 
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableCellRenderer;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -26,8 +30,12 @@ public class ExtractionRulePanel extends JPanel {
         model = new ExtractionTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
+        table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer());
+        table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor());
+        table.getColumnModel().getColumn(4).setMaxWidth(80);
+
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(280, 80));
+        scrollPane.setPreferredSize(new Dimension(320, 80));
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel leftBtnPanel = new JPanel();
@@ -46,13 +54,6 @@ public class ExtractionRulePanel extends JPanel {
         removeBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         removeBtn.addActionListener(e -> { int row = table.getSelectedRow(); if (row >= 0) model.removeRule(row); });
         leftBtnPanel.add(removeBtn);
-        leftBtnPanel.add(Box.createVerticalStrut(3));
-
-        BurpStyleButton previewBtn = new BurpStyleButton("Preview");
-        previewBtn.setPreferredSize(BTN_SIZE); previewBtn.setMinimumSize(BTN_SIZE); previewBtn.setMaximumSize(BTN_SIZE);
-        previewBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        previewBtn.addActionListener(e -> showPreview());
-        leftBtnPanel.add(previewBtn);
 
         add(leftBtnPanel, BorderLayout.WEST);
     }
@@ -102,12 +103,10 @@ public class ExtractionRulePanel extends JPanel {
         okBtn.addActionListener(ev -> {
             String varName = varField.getText().trim();
             String expr = exprField.getText().trim();
-            if (varName.isEmpty() || expr.isEmpty()) {
-                JOptionPane.showMessageDialog(dlg, "Variable name and expression are required");
-                return;
-            }
+            if (varName.isEmpty() || expr.isEmpty()) { return; }
             ExtractType type = ExtractType.valueOf((String) typeCombo.getSelectedItem());
-            model.addRule(new ExtractionRule(varName, type, expr));
+            String stage = (String) stageCombo.getSelectedItem();
+            model.addRule(new ExtractionRule(varName, type, expr, stage != null ? stage : ""));
             dlg.dispose();
         });
         cancelBtn.addActionListener(ev -> dlg.dispose());
@@ -119,10 +118,74 @@ public class ExtractionRulePanel extends JPanel {
         dlg.setVisible(true);
     }
 
-    private void showPreview() {
-        int row = table.getSelectedRow();
-        if (row < 0) return;
-        ExtractionRule rule = model.getRuleAt(row);
+    public void setRules(List<ExtractionRule> rules) { model.setRules(rules); }
+    public List<ExtractionRule> getRules() { return model.getRules(); }
+
+    private class ExtractionTableModel extends AbstractTableModel {
+        private final String[] columns = {"Stage", "Variable", "Type", "Expression", "Preview"};
+        private List<ExtractionRule> rules = new ArrayList<>();
+        void setRules(List<ExtractionRule> r) { this.rules = r != null ? r : new ArrayList<>(); fireTableDataChanged(); }
+        List<ExtractionRule> getRules() { return rules; }
+        ExtractionRule getRuleAt(int row) { return rules.get(row); }
+        void addRule(ExtractionRule rule) { rules.add(rule); fireTableRowsInserted(rules.size()-1, rules.size()-1); }
+        void removeRule(int row) { rules.remove(row); fireTableRowsDeleted(row, row); }
+        @Override public int getRowCount() { return rules.size(); }
+        @Override public int getColumnCount() { return columns.length; }
+        @Override public String getColumnName(int col) { return columns[col]; }
+        @Override public boolean isCellEditable(int row, int col) { return col == 4; }
+        @Override public Object getValueAt(int row, int col) {
+            ExtractionRule r = rules.get(row);
+            switch (col) {
+                case 0: return r.getStageName();
+                case 1: return r.getVariableName();
+                case 2: return r.getType().name();
+                case 3: return r.getExpression();
+                case 4: return "Preview";
+                default: return "";
+            }
+        }
+        @Override public void setValueAt(Object v, int row, int col) {
+            if (col == 4) fireTableCellUpdated(row, col);
+        }
+    }
+
+    private class ButtonRenderer extends JButton implements TableCellRenderer {
+        public ButtonRenderer() { setOpaque(true); }
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSel, boolean hasFocus, int row, int col) {
+            setText(value != null ? value.toString() : "Preview");
+            return this;
+        }
+    }
+
+    private class ButtonEditor extends DefaultCellEditor {
+        private JButton btn;
+        private int currentRow;
+
+        public ButtonEditor() {
+            super(new JCheckBox());
+            btn = new JButton();
+            btn.addActionListener(e -> fireEditingStopped());
+        }
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value,
+                                                     boolean isSelected, int row, int col) {
+            currentRow = row;
+            btn.setText(value != null ? value.toString() : "Preview");
+            return btn;
+        }
+
+        @Override
+        public Object getCellEditorValue() {
+            ExtractionRule rule = model.getRuleAt(currentRow);
+            if (rule != null) showPreviewDialog(rule);
+            return "Preview";
+        }
+    }
+
+    private void showPreviewDialog(ExtractionRule rule) {
         JTextArea inputArea = new JTextArea(10, 50);
         inputArea.setText("Paste a sample response here...");
         JTextArea resultArea = new JTextArea(3, 50);
@@ -151,25 +214,5 @@ public class ExtractionRulePanel extends JPanel {
         dialog.add(mainPanel);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
-    }
-
-    public void setRules(List<ExtractionRule> rules) { model.setRules(rules); }
-    public List<ExtractionRule> getRules() { return model.getRules(); }
-
-    private static class ExtractionTableModel extends AbstractTableModel {
-        private final String[] columns = {"Variable", "Type", "Expression"};
-        private List<ExtractionRule> rules = new ArrayList<>();
-        void setRules(List<ExtractionRule> r) { this.rules = r != null ? r : new ArrayList<>(); fireTableDataChanged(); }
-        List<ExtractionRule> getRules() { return rules; }
-        ExtractionRule getRuleAt(int row) { return rules.get(row); }
-        void addRule(ExtractionRule rule) { rules.add(rule); fireTableRowsInserted(rules.size()-1, rules.size()-1); }
-        void removeRule(int row) { rules.remove(row); fireTableRowsDeleted(row, row); }
-        @Override public int getRowCount() { return rules.size(); }
-        @Override public int getColumnCount() { return columns.length; }
-        @Override public String getColumnName(int col) { return columns[col]; }
-        @Override public Object getValueAt(int row, int col) {
-            ExtractionRule r = rules.get(row);
-            switch (col) { case 0: return r.getVariableName(); case 1: return r.getType().name(); case 2: return r.getExpression(); default: return ""; }
-        }
     }
 }

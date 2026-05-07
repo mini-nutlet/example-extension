@@ -134,10 +134,9 @@ public class ConfigurationTab extends JPanel {
         rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"));
         rightPanel.add(extractionRulePanel);
         rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Payload", "Configure payload source and detection rule"));
+        rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"));
         rightPanel.add(detectionRulesPanel);
-        rightPanel.add(Box.createVerticalStrut(6));
-        rightPanel.add(new SectionSeparator("Variables", "Define and fill <<VAR>> placeholders"));
+        rightPanel.add(Box.createVerticalStrut(4));
         rightPanel.add(variableTablePanel);
         rightPanel.add(Box.createVerticalStrut(6));
         rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"));

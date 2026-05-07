@@ -59,7 +59,7 @@ public class VariableTablePanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel payloadLabel = new JLabel("Payload");
+        JLabel payloadLabel = new JLabel("Path");
         payloadLabel.setPreferredSize(new Dimension(55, 24));
         payloadLabel.setHorizontalAlignment(SwingConstants.LEFT);
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
