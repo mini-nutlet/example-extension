@@ -1,0 +1,183 @@
+package io.github.mininutlet.ui.config;
+
+import io.github.mininutlet.common.BurpStyleButton;
+import io.github.mininutlet.common.SectionSeparator;
+import io.github.mininutlet.core.DetectionEngine;
+import io.github.mininutlet.core.EncodingChain;
+import io.github.mininutlet.model.*;
+import io.github.mininutlet.ui.panel.*;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class ConfigurationTab extends JPanel {
+
+    private final FlowTabBar flowTabBar;
+    private final StageTabBar stageTabBar;
+    private final RequestResponsePanel requestResponsePanel;
+    private final VariableTablePanel variableTablePanel;
+    private final EncoderChainPanel encoderChainPanel;
+    private final ExtractionRulePanel extractionRulePanel;
+    private final AttackSettingsPanel attackSettingsPanel;
+    private final DetectionRulesPanel detectionRulesPanel;
+    private final BurpStyleButton startBtn;
+    private final EncodingChain encodingChain;
+    private final DetectionEngine detectionEngine;
+    private JPanel rightPanel;
+
+    private Flow currentFlow;
+    private Stage currentStage;
+    private Runnable onStartAttack;
+
+    public ConfigurationTab(EncodingChain encodingChain, DetectionEngine detectionEngine) {
+        this.encodingChain = encodingChain;
+        this.detectionEngine = detectionEngine;
+        setLayout(new BorderLayout());
+
+        flowTabBar = new FlowTabBar();
+        stageTabBar = new StageTabBar();
+        requestResponsePanel = new RequestResponsePanel();
+        variableTablePanel = new VariableTablePanel();
+        encoderChainPanel = new EncoderChainPanel(encodingChain);
+        extractionRulePanel = new ExtractionRulePanel();
+        attackSettingsPanel = new AttackSettingsPanel();
+        detectionRulesPanel = new DetectionRulesPanel(detectionEngine);
+
+        startBtn = new BurpStyleButton("Start Attack");
+        startBtn.setPreferredSize(new Dimension(120, 32));
+        startBtn.setForeground(Color.WHITE);
+        startBtn.setBackground(new Color(200, 50, 10));
+        startBtn.addActionListener(e -> {
+            if (onStartAttack != null) onStartAttack.run();
+        });
+
+        setupFlowBar();
+        setupMainContent();
+    }
+
+    private void setupFlowBar() {
+        flowTabBar.setOnFlowSelected(flow -> {
+            currentFlow = flow;
+            stageTabBar.clear();
+            for (Stage stage : flow.getStages()) {
+                stageTabBar.addStageTab(stage);
+            }
+            if (!flow.getStages().isEmpty()) {
+                stageTabBar.selectStage(flow.getStages().get(0));
+            }
+        });
+        flowTabBar.setOnFlowAdded(() -> {
+            int num = flowTabBar.getFlows().size() + 1;
+            Flow flow = new Flow("Flow " + num);
+            flow.addStage("Stage 1");
+            flowTabBar.addFlowTab(flow);
+        });
+        flowTabBar.setOnFlowClosed(flow -> {
+            flowTabBar.removeFlowTab(flow);
+            currentFlow = null;
+            currentStage = null;
+            stageTabBar.clear();
+            requestResponsePanel.setRequestText("");
+        });
+
+        stageTabBar.setOnStageSelected(stage -> {
+            currentStage = stage;
+            requestResponsePanel.setRequestText(stage.getRawRequest());
+            variableTablePanel.setVariables(stage.getVariables());
+            extractionRulePanel.setRules(stage.getExtractionRules());
+        });
+        stageTabBar.setOnStageAdded(() -> {
+            if (currentFlow != null) {
+                int num = stageTabBar.getStages().size() + 1;
+                Stage stage = currentFlow.addStage("Stage " + num);
+                stageTabBar.addStageTab(stage);
+            }
+        });
+        stageTabBar.setOnStageClosed((stage, index) -> {
+            currentFlow.removeStage(stage);
+            stageTabBar.removeStageTab(index);
+            stageTabBar.refreshStageNames();
+        });
+
+        add(flowTabBar, BorderLayout.NORTH);
+    }
+
+    private void setupMainContent() {
+        JSplitPane mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        mainSplit.setResizeWeight(0.6);
+
+        JPanel leftPanel = new JPanel(new BorderLayout());
+        leftPanel.add(stageTabBar, BorderLayout.WEST);
+        leftPanel.add(requestResponsePanel, BorderLayout.CENTER);
+        mainSplit.setLeftComponent(leftPanel);
+
+        rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.add(variableTablePanel);
+        rightPanel.add(new SectionSeparator("Encoder Chain"));
+        rightPanel.add(encoderChainPanel);
+        rightPanel.add(new SectionSeparator("Extraction Rules"));
+        rightPanel.add(extractionRulePanel);
+        rightPanel.add(new SectionSeparator("Attack Settings"));
+        rightPanel.add(attackSettingsPanel);
+        rightPanel.add(new SectionSeparator("Detection Rules"));
+        rightPanel.add(detectionRulesPanel);
+
+        rightPanel.add(Box.createVerticalStrut(10));
+        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        btnWrapper.add(startBtn);
+        rightPanel.add(btnWrapper);
+
+        JScrollPane rightScroll = new JScrollPane(rightPanel);
+        rightScroll.setPreferredSize(new Dimension(320, 400));
+        mainSplit.setRightComponent(rightScroll);
+
+        add(mainSplit, BorderLayout.CENTER);
+    }
+
+    public void setOnStartAttack(Runnable callback) {
+        this.onStartAttack = callback;
+    }
+
+    public void importRequest(String requestText) {
+        if (currentFlow == null) {
+            Flow flow = new Flow("Flow 1");
+            flowTabBar.addFlowTab(flow);
+            currentFlow = flow;
+        }
+        int num = stageTabBar.getStages().size() + 1;
+        Stage stage = currentFlow.addStage("Stage " + num);
+        stage.setRawRequest(requestText);
+        detectVariables(stage, requestText);
+        stageTabBar.addStageTab(stage);
+    }
+
+    private void detectVariables(Stage stage, String requestText) {
+        Pattern pattern = Pattern.compile("<<(\\w+)>>");
+        Matcher matcher = pattern.matcher(requestText);
+        while (matcher.find()) {
+            String varName = matcher.group(1);
+            boolean exists = stage.getVariables().stream().anyMatch(v -> v.getName().equals(varName));
+            if (!exists) {
+                stage.getVariables().add(new Variable(varName, VariableType.FIXED));
+            }
+        }
+    }
+
+    public Flow getCurrentFlow() {
+        return currentFlow;
+    }
+
+    public void applyCurrentSettings() {
+        if (currentStage != null) {
+            currentStage.setRawRequest(requestResponsePanel.getRequestText());
+        }
+        if (currentFlow != null) {
+            attackSettingsPanel.applyTo(currentFlow.getAttackConfig());
+            currentFlow.getEnabledDetectionRules().clear();
+            currentFlow.getEnabledDetectionRules().addAll(detectionRulesPanel.getEnabledRules());
+        }
+    }
+}
