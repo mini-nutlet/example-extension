@@ -10,19 +10,20 @@ public class SectionSeparator extends JPanel {
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
 
         JSeparator separator = new JSeparator(SwingConstants.HORIZONTAL);
-        separator.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(separator);
 
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD));
-        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         JLabel descLabel = new JLabel(description);
         descLabel.setFont(descLabel.getFont().deriveFont(Font.PLAIN, descLabel.getFont().getSize() * 0.85f));
         descLabel.setForeground(UIManager.getColor("Label.disabledForeground"));
-        descLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        descLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
-        add(separator);
-        add(titleLabel);
-        add(descLabel);
+        JPanel textPanel = new JPanel(new BorderLayout());
+        textPanel.add(titleLabel, BorderLayout.NORTH);
+        textPanel.add(descLabel, BorderLayout.SOUTH);
+        add(textPanel);
     }
 }
