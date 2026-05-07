@@ -5,7 +5,6 @@ import io.github.mininutlet.model.Flow;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -23,22 +22,38 @@ public class FlowTabBar extends JPanel {
         tabbedPane = new JTabbedPane(JTabbedPane.TOP);
         tabbedPane.addChangeListener(e -> {
             int idx = tabbedPane.getSelectedIndex();
-            if (idx >= 0 && idx < flows.size() && onFlowSelected != null) {
+            int flowCount = flows.size();
+            if (idx == flowCount) {
+                tabbedPane.setSelectedIndex(Math.max(0, flowCount - 1));
+                if (onFlowAdded != null) onFlowAdded.run();
+                return;
+            }
+            if (idx >= 0 && idx < flowCount && onFlowSelected != null) {
                 onFlowSelected.accept(flows.get(idx));
             }
         });
         add(tabbedPane, BorderLayout.CENTER);
-        addAddButton();
+        addAddTab();
     }
 
-    private void addAddButton() {
+    private void addAddTab() {
+        JPanel tabPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        tabPanel.setOpaque(false);
         JButton addBtn = new JButton("+");
-        addBtn.setPreferredSize(new Dimension(30, 24));
-        addBtn.setToolTipText("Add new Flow");
+        addBtn.setPreferredSize(new Dimension(20, 20));
+        addBtn.setMargin(new Insets(0, 0, 0, 0));
+        addBtn.setUI(new BasicButtonUI());
+        addBtn.setContentAreaFilled(false);
+        addBtn.setBorderPainted(false);
+        addBtn.setFocusable(false);
+        addBtn.setToolTipText("Add New Flow");
         addBtn.addActionListener(e -> {
             if (onFlowAdded != null) onFlowAdded.run();
         });
-        add(addBtn, BorderLayout.EAST);
+        tabPanel.add(addBtn);
+        int idx = tabbedPane.getTabCount();
+        tabbedPane.addTab(null, null);
+        tabbedPane.setTabComponentAt(idx, tabPanel);
     }
 
     public void setOnFlowSelected(Consumer<Flow> onFlowSelected) {
@@ -55,10 +70,10 @@ public class FlowTabBar extends JPanel {
 
     public void addFlowTab(Flow flow) {
         flows.add(flow);
-        tabbedPane.addTab(flow.getName(), null);
-        int idx = tabbedPane.getTabCount() - 1;
-        tabbedPane.setTabComponentAt(idx, createTabComponent(flow, idx));
-        tabbedPane.setSelectedIndex(idx);
+        int insertAt = tabbedPane.getTabCount() - 1;
+        tabbedPane.insertTab(flow.getName(), null, null, null, insertAt);
+        tabbedPane.setTabComponentAt(insertAt, createTabComponent(flow));
+        tabbedPane.setSelectedIndex(insertAt);
     }
 
     public void removeFlowTab(Flow flow) {
@@ -87,7 +102,7 @@ public class FlowTabBar extends JPanel {
         int idx = flows.indexOf(flow);
         if (idx >= 0) {
             flow.setName(newName);
-            tabbedPane.setTabComponentAt(idx, createTabComponent(flow, idx));
+            tabbedPane.setTabComponentAt(idx, createTabComponent(flow));
         }
     }
 
@@ -103,7 +118,7 @@ public class FlowTabBar extends JPanel {
         }
     }
 
-    private JPanel createTabComponent(Flow flow, int index) {
+    private JPanel createTabComponent(Flow flow) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
         panel.setOpaque(false);
         JLabel label = new JLabel(flow.getName());
