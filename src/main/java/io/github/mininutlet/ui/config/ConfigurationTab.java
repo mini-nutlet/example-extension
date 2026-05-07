@@ -140,14 +140,14 @@ public class ConfigurationTab extends JPanel {
 
         // Payload config
         gbc.insets = new Insets(12, 0, 0, 0);
-        JPanel payloadPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints pgbc = new GridBagConstraints();
-        pgbc.insets = new Insets(2, 0, 2, 5); pgbc.fill = GridBagConstraints.HORIZONTAL; pgbc.anchor = GridBagConstraints.WEST;
-        pgbc.gridx = 0; pgbc.gridy = 0; pgbc.weightx = 0;
-        payloadPanel.add(new JLabel("Path"), pgbc);
+        rightPanel.add(new SectionSeparator("Payload", "Configure payload and detection"), gbc); gbc.gridy++;
+
+        gbc.insets = new Insets(2, 0, 2, 5);
+        gbc.gridwidth = 1; gbc.weightx = 0; gbc.gridx = 0;
+        rightPanel.add(new JLabel("Path"), gbc);
         pathValueField = new JTextField(20);
-        pgbc.gridx = 1; pgbc.weightx = 1.0;
-        payloadPanel.add(pathValueField, pgbc);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        rightPanel.add(pathValueField, gbc);
         JButton openBtn = new JButton("Open");
         openBtn.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();
@@ -157,20 +157,19 @@ public class ConfigurationTab extends JPanel {
                 if (f.isDirectory() || f.getName().endsWith(".pld")) pathValueField.setText(f.getAbsolutePath());
             }
         });
-        pgbc.gridx = 2; pgbc.weightx = 0;
-        payloadPanel.add(openBtn, pgbc);
-        pgbc.gridx = 0; pgbc.gridy = 1; pgbc.weightx = 0;
-        payloadPanel.add(new JLabel("Type"), pgbc);
+        gbc.gridx = 2; gbc.weightx = 0;
+        rightPanel.add(openBtn, gbc); gbc.gridy++;
+
+        gbc.gridx = 0; gbc.weightx = 0;
+        rightPanel.add(new JLabel("Type"), gbc);
         pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
-        pgbc.gridx = 1; pgbc.weightx = 1.0; pgbc.gridwidth = 2;
-        payloadPanel.add(pathTypeCombo, pgbc);
-        pgbc.gridx = 0; pgbc.gridy = 2; pgbc.weightx = 0; pgbc.gridwidth = 1;
-        payloadPanel.add(new JLabel("Detection Rule"), pgbc);
-        pgbc.gridx = 1; pgbc.weightx = 1.0; pgbc.gridwidth = 2;
-        payloadPanel.add(detectionRulesPanel, pgbc);
-        rightPanel.add(wrapSection(
-            new SectionSeparator("Payload", "Configure payload and detection"),
-            payloadPanel), gbc); gbc.gridy++;
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        rightPanel.add(pathTypeCombo, gbc); gbc.gridy++;
+
+        gbc.gridx = 0; gbc.weightx = 0; gbc.gridwidth = 1;
+        rightPanel.add(new JLabel("Detection Rule"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        rightPanel.add(detectionRulesPanel, gbc); gbc.gridy++;
 
         // Variables
         gbc.insets = new Insets(12, 0, 0, 0);
