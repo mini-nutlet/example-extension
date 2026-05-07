@@ -8,9 +8,9 @@ import java.awt.*;
 public class AttackSettingsPanel extends JPanel {
 
     private final JSpinner threadSpinner;
-    private final JTextField delayField;
-    private final JTextField sleepAfterField;
-    private final JTextField sleepDurationField;
+    private final JSpinner delaySpinner;
+    private final JSpinner sleepAfterSpinner;
+    private final JSpinner sleepDurationSpinner;
     private final JSpinner retrySpinner;
 
     public AttackSettingsPanel() {
@@ -20,21 +20,22 @@ public class AttackSettingsPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         threadSpinner = new JSpinner(new SpinnerNumberModel(5, 1, 50, 1));
-        delayField = new JTextField("0", 5);
-        sleepAfterField = new JTextField("0", 5);
-        sleepDurationField = new JTextField("0", 5);
+        delaySpinner = new JSpinner(new SpinnerNumberModel(0, 0, 10000, 100));
+        sleepAfterSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 1000, 1));
+        sleepDurationSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 60000, 500));
         retrySpinner = new JSpinner(new SpinnerNumberModel(3, 0, 10, 1));
 
-        threadSpinner.setPreferredSize(new Dimension(80, 24));
-        delayField.setPreferredSize(new Dimension(80, 24));
-        sleepAfterField.setPreferredSize(new Dimension(80, 24));
-        sleepDurationField.setPreferredSize(new Dimension(80, 24));
-        retrySpinner.setPreferredSize(new Dimension(80, 24));
+        Dimension fieldSize = new Dimension(90, 24);
+        threadSpinner.setPreferredSize(fieldSize);
+        delaySpinner.setPreferredSize(fieldSize);
+        sleepAfterSpinner.setPreferredSize(fieldSize);
+        sleepDurationSpinner.setPreferredSize(fieldSize);
+        retrySpinner.setPreferredSize(fieldSize);
 
         addRow(gbc, 0, "Threads", threadSpinner);
-        addRow(gbc, 1, "Delay (ms)", delayField);
-        addRow(gbc, 2, "Sleep After N Req", sleepAfterField);
-        addRow(gbc, 3, "Sleep Duration (ms)", sleepDurationField);
+        addRow(gbc, 1, "Delay (ms)", delaySpinner);
+        addRow(gbc, 2, "Sleep After N Req", sleepAfterSpinner);
+        addRow(gbc, 3, "Sleep Duration (ms)", sleepDurationSpinner);
         addRow(gbc, 4, "Max Retries", retrySpinner);
     }
 
@@ -48,17 +49,17 @@ public class AttackSettingsPanel extends JPanel {
 
     public void applyTo(AttackConfig config) {
         config.setThreadCount((Integer) threadSpinner.getValue());
-        try { config.setRequestDelayMs(Integer.parseInt(delayField.getText().trim())); } catch (NumberFormatException e) {}
-        try { config.setSleepAfterNRequests(Integer.parseInt(sleepAfterField.getText().trim())); } catch (NumberFormatException e) {}
-        try { config.setSleepDurationMs(Integer.parseInt(sleepDurationField.getText().trim())); } catch (NumberFormatException e) {}
+        config.setRequestDelayMs((Integer) delaySpinner.getValue());
+        config.setSleepAfterNRequests((Integer) sleepAfterSpinner.getValue());
+        config.setSleepDurationMs((Integer) sleepDurationSpinner.getValue());
         config.setMaxRetries((Integer) retrySpinner.getValue());
     }
 
     public void loadFrom(AttackConfig config) {
         threadSpinner.setValue(config.getThreadCount());
-        delayField.setText(String.valueOf(config.getRequestDelayMs()));
-        sleepAfterField.setText(String.valueOf(config.getSleepAfterNRequests()));
-        sleepDurationField.setText(String.valueOf(config.getSleepDurationMs()));
+        delaySpinner.setValue(config.getRequestDelayMs());
+        sleepAfterSpinner.setValue(config.getSleepAfterNRequests());
+        sleepDurationSpinner.setValue(config.getSleepDurationMs());
         retrySpinner.setValue(config.getMaxRetries());
     }
 }
