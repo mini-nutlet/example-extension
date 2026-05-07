@@ -131,71 +131,64 @@ public class ConfigurationTab extends JPanel {
         gbc.gridx = 0; gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
-
-        // Extraction Rules section
         gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(extractionRulePanel, gbc); gbc.gridy++;
 
-        // Payload section (Path, Type, Detection Rule)
+        // Extraction Rules
+        rightPanel.add(wrapSection(
+            new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"),
+            extractionRulePanel), gbc); gbc.gridy++;
+
+        // Payload config
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Payload", "Configure payload and detection"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(2, 0, 2, 5);
-        GridBagConstraints inner = new GridBagConstraints();
-        inner.insets = new Insets(2, 0, 2, 5); inner.fill = GridBagConstraints.HORIZONTAL; inner.anchor = GridBagConstraints.WEST;
         JPanel payloadPanel = new JPanel(new GridBagLayout());
-
-        inner.gridx = 0; inner.gridy = 0; inner.weightx = 0;
-        payloadPanel.add(new JLabel("Path"), inner);
+        GridBagConstraints pgbc = new GridBagConstraints();
+        pgbc.insets = new Insets(2, 0, 2, 5); pgbc.fill = GridBagConstraints.HORIZONTAL; pgbc.anchor = GridBagConstraints.WEST;
+        pgbc.gridx = 0; pgbc.gridy = 0; pgbc.weightx = 0;
+        payloadPanel.add(new JLabel("Path"), pgbc);
         pathValueField = new JTextField(20);
-        inner.gridx = 1; inner.weightx = 1.0;
-        payloadPanel.add(pathValueField, inner);
+        pgbc.gridx = 1; pgbc.weightx = 1.0;
+        payloadPanel.add(pathValueField, pgbc);
         JButton openBtn = new JButton("Open");
-        inner.gridx = 2; inner.weightx = 0;
-        payloadPanel.add(openBtn, inner);
         openBtn.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();
             chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
             if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
                 File f = chooser.getSelectedFile();
-                if (f.isDirectory() || f.getName().endsWith(".pld")) {
-                    pathValueField.setText(f.getAbsolutePath());
-                }
+                if (f.isDirectory() || f.getName().endsWith(".pld")) pathValueField.setText(f.getAbsolutePath());
             }
         });
-
-        inner.gridx = 0; inner.gridy = 1; inner.weightx = 0;
-        payloadPanel.add(new JLabel("Type"), inner);
+        pgbc.gridx = 2; pgbc.weightx = 0;
+        payloadPanel.add(openBtn, pgbc);
+        pgbc.gridx = 0; pgbc.gridy = 1; pgbc.weightx = 0;
+        payloadPanel.add(new JLabel("Type"), pgbc);
         pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
-        inner.gridx = 1; inner.weightx = 1.0; inner.gridwidth = 2;
-        payloadPanel.add(pathTypeCombo, inner);
+        pgbc.gridx = 1; pgbc.weightx = 1.0; pgbc.gridwidth = 2;
+        payloadPanel.add(pathTypeCombo, pgbc);
+        pgbc.gridx = 0; pgbc.gridy = 2; pgbc.weightx = 0; pgbc.gridwidth = 1;
+        payloadPanel.add(new JLabel("Detection Rule"), pgbc);
+        pgbc.gridx = 1; pgbc.weightx = 1.0; pgbc.gridwidth = 2;
+        payloadPanel.add(detectionRulesPanel, pgbc);
+        rightPanel.add(wrapSection(
+            new SectionSeparator("Payload", "Configure payload and detection"),
+            payloadPanel), gbc); gbc.gridy++;
 
-        inner.gridx = 0; inner.gridy = 2; inner.weightx = 0; inner.gridwidth = 1;
-        payloadPanel.add(new JLabel("Detection Rule"), inner);
-        inner.gridx = 1; inner.weightx = 1.0; inner.gridwidth = 2;
-        payloadPanel.add(detectionRulesPanel, inner);
-
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(payloadPanel, gbc); gbc.gridy++;
-
-        // Variables section
+        // Variables
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(variableTablePanel, gbc); gbc.gridy++;
+        rightPanel.add(wrapSection(
+            new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"),
+            variableTablePanel), gbc); gbc.gridy++;
 
-        // Encoder Chain section
+        // Encoder Chain
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(encoderChainPanel, gbc); gbc.gridy++;
+        rightPanel.add(wrapSection(
+            new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"),
+            encoderChainPanel), gbc); gbc.gridy++;
 
-        // Attack Settings section
+        // Attack Settings
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(attackSettingsPanel, gbc); gbc.gridy++;
+        rightPanel.add(wrapSection(
+            new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"),
+            attackSettingsPanel), gbc); gbc.gridy++;
 
         // Vertical glue
         gbc.insets = new Insets(0, 0, 0, 0);
@@ -215,6 +208,13 @@ public class ConfigurationTab extends JPanel {
         mainSplit.setRightComponent(rightScroll);
 
         add(mainSplit, BorderLayout.CENTER);
+    }
+
+    private JPanel wrapSection(JComponent header, JComponent content) {
+        JPanel wrapper = new JPanel(new BorderLayout(0, 0));
+        wrapper.add(header, BorderLayout.NORTH);
+        wrapper.add(content, BorderLayout.CENTER);
+        return wrapper;
     }
 
     public void setOnStartAttack(Runnable callback) { this.onStartAttack = callback; }
