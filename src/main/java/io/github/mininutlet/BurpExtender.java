@@ -58,7 +58,12 @@ public class BurpExtender implements BurpExtension {
                             if (requestText == null || requestText.isEmpty() || responseText == null || responseText.isEmpty()) {
                                 continue;
                             }
-                            SwingUtilities.invokeLater(() -> configurationTab.importRequest(requestText, responseText));
+                            SwingUtilities.invokeLater(() -> {
+                                Flow targetFlow = showFlowSelectionDialog(configurationTab);
+                                if (targetFlow != null) {
+                                    configurationTab.importRequestToFlow(targetFlow, requestText, responseText);
+                                }
+                            });
                         }
                     });
                     items.add(sendItem);
@@ -148,5 +153,38 @@ public class BurpExtender implements BurpExtension {
         }).start();
         progressDialog.setVisible(true);
         progressDialog.startClock();
+    }
+
+    private Flow showFlowSelectionDialog(ConfigurationTab configTab) {
+        java.util.List<Flow> flows = configTab.getAllFlows();
+        String[] flowNames = new String[flows.size() + 1];
+        for (int i = 0; i < flows.size(); i++) {
+            flowNames[i] = flows.get(i).getName();
+        }
+        flowNames[flows.size()] = "--- Create New Flow ---";
+
+        String selected = (String) JOptionPane.showInputDialog(
+                configTab,
+                "Select target Flow:",
+                "Send to Chain Brute Force",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                flowNames,
+                flows.isEmpty() ? flowNames[0] : flows.get(0).getName());
+
+        if (selected == null) return null;
+        if (selected.equals("--- Create New Flow ---")) {
+            int num = flows.size() + 1;
+            Flow newFlow = new Flow("Flow " + num);
+            newFlow.addStage("Stage 1");
+            configTab.selectFlow(newFlow);
+            return newFlow;
+        }
+        for (Flow f : flows) {
+            if (f.getName().equals(selected)) {
+                return f;
+            }
+        }
+        return null;
     }
 }
