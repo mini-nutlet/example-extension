@@ -16,42 +16,21 @@ public class VariableTablePanel extends JPanel {
     private final VariableTableModel model;
     private final JComboBox<VariableType> payloadCombo;
     private final JTextField valueField;
-
-    private static final Dimension BTN_SIZE = new Dimension(110, 26);
+    private final JPanel editPanel;
+    private final GridBagConstraints gbc;
 
     public VariableTablePanel() {
-        setLayout(new BorderLayout(5, 0));
+        setLayout(new BorderLayout(0, 0));
 
         model = new VariableTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
-
-        JPanel centerPanel = new JPanel(new BorderLayout(0, 4));
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setPreferredSize(new Dimension(280, 100));
-        centerPanel.add(scrollPane, BorderLayout.CENTER);
-        add(centerPanel, BorderLayout.CENTER);
+        add(scrollPane, BorderLayout.CENTER);
 
-        JPanel leftBtnPanel = new JPanel();
-        leftBtnPanel.setLayout(new BoxLayout(leftBtnPanel, BoxLayout.Y_AXIS));
-        leftBtnPanel.setPreferredSize(new Dimension(120, 80));
-
-        JButton fillBtn = new JButton("Edit");
-        fillBtn.setPreferredSize(BTN_SIZE); fillBtn.setMinimumSize(BTN_SIZE); fillBtn.setMaximumSize(BTN_SIZE);
-        fillBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        fillBtn.addActionListener(e -> applyFill());
-        leftBtnPanel.add(fillBtn);
-        leftBtnPanel.add(Box.createVerticalStrut(3));
-
-        JButton browseBtn = new JButton("Open");
-        browseBtn.setPreferredSize(new Dimension(60, 24));
-        browseBtn.addActionListener(e -> browseFile());
-        leftBtnPanel.add(browseBtn);
-
-        add(leftBtnPanel, BorderLayout.WEST);
-
-        JPanel editPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
+        editPanel = new JPanel(new GridBagLayout());
+        gbc = new GridBagConstraints();
         gbc.insets = new Insets(2, 0, 2, 5);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
@@ -64,12 +43,13 @@ public class VariableTablePanel extends JPanel {
         gbc.gridx = 1; gbc.weightx = 1.0;
         editPanel.add(valueField, gbc);
 
+        JButton openBtn = new JButton("Open");
+        openBtn.setPreferredSize(new Dimension(60, 24));
+        openBtn.addActionListener(e -> browseFile());
         gbc.gridx = 2; gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
-        editPanel.add(browseBtn, gbc);
+        editPanel.add(openBtn, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.WEST;
         editPanel.add(new JLabel("Type"), gbc);
 
         payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
@@ -77,6 +57,8 @@ public class VariableTablePanel extends JPanel {
         payloadCombo.addActionListener(e -> {});
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         editPanel.add(payloadCombo, gbc);
+
+        gbc.gridwidth = 1;
 
         add(editPanel, BorderLayout.NORTH);
 
@@ -95,11 +77,19 @@ public class VariableTablePanel extends JPanel {
     }
 
     public void setDetectionRulePanel(JComponent detectionRulePanel) {
-        JPanel centerPanel = (JPanel) ((BorderLayout) getLayout()).getLayoutComponent(BorderLayout.CENTER);
-        if (centerPanel != null) {
-            centerPanel.add(detectionRulePanel, BorderLayout.NORTH);
-            centerPanel.revalidate();
-        }
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; gbc.gridwidth = 1;
+        editPanel.add(new JLabel("Detection Rule"), gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        editPanel.add(detectionRulePanel.getComponent(0), gbc);
+
+        JButton editBtn = new JButton("Edit");
+        editBtn.setPreferredSize(new Dimension(70, 24));
+        editBtn.addActionListener(e -> applyFill());
+        gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 0; gbc.gridwidth = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        editPanel.add(editBtn, gbc);
+
+        editPanel.revalidate();
     }
 
     private void browseFile() {
