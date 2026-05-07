@@ -58,20 +58,20 @@ public class VariableTablePanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
 
         JLabel pathLabel = new JLabel("Path");
-        pathLabel.setPreferredSize(new Dimension(55, 24));
         pathLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 3; gbc.weightx = 1.0;
         editPanel.add(pathLabel, gbc);
+        gbc.gridwidth = 1;
 
         payloadCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
         payloadCombo.setPreferredSize(new Dimension(130, 24));
         payloadCombo.addActionListener(e -> {});
-        gbc.gridx = 1; gbc.weightx = 0;
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
         editPanel.add(payloadCombo, gbc);
 
         valueField = new JTextField(15);
         valueField.setPreferredSize(new Dimension(180, 24));
-        gbc.gridx = 2; gbc.weightx = 1.0;
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         editPanel.add(valueField, gbc);
 
         add(editPanel, BorderLayout.NORTH);

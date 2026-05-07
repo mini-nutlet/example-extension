@@ -15,10 +15,10 @@ public class DetectionRulesPanel extends JPanel {
 
     public DetectionRulesPanel(DetectionEngine engine) {
         this.engine = engine;
-        setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         JLabel label = new JLabel("Detection Rule");
-        label.setPreferredSize(new Dimension(95, 24));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
         add(label);
 
         List<String> ruleNames = new ArrayList<>();
@@ -26,9 +26,12 @@ public class DetectionRulesPanel extends JPanel {
             ruleNames.add(rule.name());
         }
         ruleCombo = new JComboBox<>(ruleNames.toArray(new String[0]));
-        ruleCombo.setPreferredSize(new Dimension(160, 24));
+        ruleCombo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
         ruleCombo.setSelectedIndex(0);
-        add(ruleCombo);
+        JPanel comboWrapper = new JPanel(new BorderLayout());
+        comboWrapper.add(ruleCombo, BorderLayout.CENTER);
+        comboWrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(comboWrapper);
     }
 
     public String getSelectedRule() { return (String) ruleCombo.getSelectedItem(); }
