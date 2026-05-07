@@ -10,9 +10,8 @@ import io.github.mininutlet.core.ChainExecutor;
 import io.github.mininutlet.core.DetectionEngine;
 import io.github.mininutlet.core.EncodingChain;
 import io.github.mininutlet.model.Flow;
+import io.github.mininutlet.ui.AttackDialog;
 import io.github.mininutlet.ui.config.ConfigurationTab;
-import io.github.mininutlet.ui.detail.DetailDialog;
-import io.github.mininutlet.ui.progress.ProgressDialog;
 
 import javax.swing.*;
 import java.awt.*;
@@ -106,40 +105,34 @@ public class BurpExtender implements BurpExtension {
         runningExecutors.add(executor);
 
         Frame owner = (Frame) SwingUtilities.getWindowAncestor(configurationTab);
-        ProgressDialog progressDialog = new ProgressDialog(owner, flow.getName());
-        DetailDialog detailDialog = new DetailDialog(owner, flow.getName());
-        detailDialog.setFlow(flow);
+        AttackDialog attackDialog = new AttackDialog(owner, flow.getName());
+        attackDialog.setFlow(flow);
 
         executor.setListener(new ChainExecutor.ExecutorListener() {
             @Override
             public void onProgress(int completed, int total, io.github.mininutlet.model.AttackResult lastResult) {
-                progressDialog.updateProgress(completed, total, lastResult);
+                attackDialog.updateProgress(completed, total, lastResult);
             }
 
             @Override
             public void onComplete() {
-                progressDialog.onComplete();
-                detailDialog.setResults(executor.getResults());
+                attackDialog.onComplete();
             }
 
             @Override
             public void onError(String message) {
-                progressDialog.onError(message);
+                attackDialog.onError(message);
             }
         });
 
-        progressDialog.setOnPause(() -> {
-            if (progressDialog.isVisible()) {
+        attackDialog.setOnPause(() -> {
+            if (attackDialog.isVisible()) {
                 executor.pause();
             } else {
                 executor.resume();
             }
         });
-        progressDialog.setOnStop(() -> executor.stop());
-        progressDialog.setOnViewDetail(() -> {
-            detailDialog.setResults(executor.getResults());
-            detailDialog.showDialog();
-        });
+        attackDialog.setOnStop(() -> executor.stop());
 
         new Thread(() -> {
             executor.execute(requestText -> {
@@ -152,8 +145,8 @@ public class BurpExtender implements BurpExtension {
                 runningExecutors.remove(executor);
             });
         }).start();
-        progressDialog.setVisible(true);
-        progressDialog.startClock();
+        attackDialog.setVisible(true);
+        attackDialog.startClock();
     }
 
     private Flow showFlowSelectionDialog(ConfigurationTab configTab) {

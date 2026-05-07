@@ -212,128 +212,95 @@ Description  ← normal font, JLabel
 
 ---
 
-## Progress Dialog (Attack Running)
+## Attack Dialog (Progress + Detail Combined)
 
-Independent `JDialog` window, one per attack execution.
-
-```
-┌─── Attack - Flow 1 ──────────────────────────────────────┐
-│                                                           │
-│  Flow: Flow 1     Stages: 3     Total: 1000     Threads: 5 │
-│                                                           │
-│  ████████████████░░░░░░░░░░░░░░░░  450/1000 (45%)        │
-│                                                           │
-│  ┌──────────┬──────────┬──────────┬──────────┐           │
-│  │ Success  │ Failed   │ Confirmed│Suspicious│           │
-│  │   320    │   80     │   15     │   35     │           │
-│  └──────────┴──────────┴──────────┴──────────┘           │
-│                                                           │
-│  Elapsed: 01:30    ETA: 02:15    Rate: 5 req/s           │
-│                                                           │
-│  Current: Stage 2 / Request #45                           │
-│                                                           │
-│  ┌────────────────────────────────────────────────────┐   │
-│  │ #45 [Stage 2] 200 Confirmed Injection               │   │
-│  │ #44 [Stage 2] 200 Safe                              │   │
-│  │ #43 [Stage 2] 500 Suspected Injection               │   │
-│  │ ...                                                 │   │
-│  └────────────────────────────────────────────────────┘   │
-│                                                           │
-├───────────────────────────────────────────────────────────┤
-│                                                           │
-│        [Pause]      [Stop]      [View Detail]             │
-│                                                           │
-│        (equal-width buttons, centered)                    │
-└───────────────────────────────────────────────────────────┘
-```
-
-### Progress Dialog Rules
-
-| Item | Spec |
-|------|------|
-| Window type | `JDialog`, non-modal |
-| Title | `Attack - {Flow Name}` |
-| Size | 500 × 350 |
-| Progress bar | `JProgressBar`, string-painted, max=total requests |
-| Stats line | `Completed: {n}/{total} \| Confirmed: {n} \| Suspected: {n} \| Failed: {n} \| Safe: {n}` |
-| Timing | `Elapsed: MM:SS \| ETA: MM:SS \| Rate: X req/s` |
-| Log area | `JTextArea`, monospaced, read-only, 8 rows |
-| Buttons | `Pause` / `Stop` / `View Detail` — equal width, centered |
-| Pause toggle | Button text switches between `Pause` and `Resume` |
-| View Detail | Disabled during attack, enabled on complete |
-| On complete | Progress bar shows "Complete", Pause/Stop disabled |
-| On error | Progress bar shows "Error", log appended |
-| Font | Inherit BurpSuite L&F, log area monospaced with system size |
-
----
-
-## Detail Dialog (View Results)
-
-Independent `JDialog` window, one per attack (1:1 with ProgressDialog). Reuses same window on multiple clicks.
+Single `JDialog` window, one per attack execution. Contains both real-time progress display and the results detail table.
 
 ```
-┌─── Detail - Flow 1 ──────────────────────────────────────────────────────────┐
-│ Filter: [All ▼] [🔴 Confirmed] [🟡 Suspected] [⬜ Failed] [🟢 Safe]          │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ #  │Stg│ Variables            │Stat│ Length│ Time │ Result                   │
-│────│───│──────────────────────│────│───────│──────│──────────────────────────│
-│ 1  │ 1 │ user=admin, pwd=123 │200 │ 1234  │ 85ms │ 🔴 Confirmed Injection    │
-│ 2  │ 1 │ user=test, pwd=test │200 │ 1024  │ 92ms │ 🟢 Safe                   │
-│ 3  │ 2 │ token=abc123        │500 │ 567   │ 45ms │ 🟡 Suspected Injection    │
-│ 4  │ 2 │ token=xyz789        │ -  │ -     │  -   │ ⬜ Request Failed          │
-│────│───│──────────────────────│────│───────│──────│──────────────────────────│
-├──────────────────────────────────────────────────────────────────────────────┤
-│ Stage Chain (选中 #1)                                                        │
-│ ┌──────┬────────────────┬──────┬──────┬──────┐                              │
-│ │Stage │ Request        │Status│Length│Time  │                              │
-│ ├──────┼────────────────┼──────┼──────┼──────┤                              │
-│ │  1   │ POST /login    │ 200  │ 1234 │ 85ms │  ← 点击展开                   │
-│ │  2   │ GET /api/data  │ 200  │ 567  │ 45ms │                              │
-│ └──────┴────────────────┴──────┴──────┴──────┘                              │
+┌─── Attack - Flow 1 ──────────────────────────────────────────────────────────┐
 │                                                                             │
-│ (选中 Stage 1 后展示完整请求/响应)                                            │
-│ ┌─ Request ──────────────────┬─ Response ─────────────────┐                 │
-│ │ POST /login HTTP/1.1       │ HTTP/1.1 200 OK            │                 │
-│ │ Host: target.com           │ Content-Type: json         │                 │
-│ │ {"user":"admin' or 1=1--",│ {"token":"abc123"}         │                 │
-│ │  "pass":"123"}             │                            │                 │
-│ └────────────────────────────┴────────────────────────────┘                 │
+│  Flow: Flow 1     Stages: 3     Total: 1000     Threads: 5                 │
 │                                                                             │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ Tab: [Request] [Response] [Diff]                                            │
+│  ████████████████░░░░░░░░░░░░░░░░░░░░  450/1000 (45%)                      │
 │                                                                             │
-│ Diff tab content:                                                           │
-│ ┌── Original Request ───────┬── Modified Request ──────────┐                │
-│ │ POST /login               │ POST /login                  │                │
-│ │ user=<<USER>>             │ user=admin' or 1=1--         │                │
-│ │ pass=<<PASS>>             │ pass=123                     │                │
-│ ├───────────────────────────┼──────────────────────────────┤                │
-│ │ HTTP/1.1 200 OK           │ HTTP/1.1 500 Internal Error  │                │
-│ │ {"status":"ok"}           │ {"error":"SQL syntax..."}    │                │
-│ └───────────────────────────┴──────────────────────────────┘                │
+│  ┌──────────┬──────────┬──────────┬──────────┐                             │
+│  │ Success  │ Failed   │ Confirmed│Suspicious│                             │
+│  │   320    │   80     │   15     │   35     │                             │
+│  └──────────┴──────────┴──────────┴──────────┘                             │
 │                                                                             │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ Variables: user=admin, pwd=123, token=abc123                                 │
-└──────────────────────────────────────────────────────────────────────────────┘
+│  Elapsed: 01:30    ETA: 02:15    Rate: 5 req/s                             │
+│                                                                             │
+│  Tab: [Results] [Detail]                                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Results tab:                                                               │
+│  ┌─# ┬─Stg┬── Variables ─────┬─ Stat ┬─ Length ┬─ Time ─┬─ Result ────────┐│
+│  ├───┼────┼──────────────────┼───────┼─────────┼────────┼─────────────────┤│
+│  │ 1 │ 1  │ user=admin, pwd= │ 200   │ 1234    │ 85ms   │ 🔴 Confirmed   ││
+│  │ 2 │ 1  │ user=test, pwd=  │ 200   │ 1024    │ 92ms   │ 🟢 Safe        ││
+│  │ 3 │ 2  │ token=abc123     │ 500   │ 567     │ 45ms   │ 🟡 Suspected   ││
+│  │ 4 │ 2  │ token=xyz789     │ -     │ -       │ -      │ ⬜ Failed       ││
+│  └───┴────┴──────────────────┴───────┴─────────┴────────┴─────────────────┘│
+│                                                                             │
+│  Detail tab (选中 #1 后):                                                   │
+│  ┌──────┬─────────────┬──────┬──────┬──────┐                                │
+│  │Stage │ Request     │Status│Length│Time  │                                │
+│  ├──────┼─────────────┼──────┼──────┼──────┤                                │
+│  │  S1  │ POST /login │ 200  │ 1234 │ 85ms │                                │
+│  │  S2  │ GET /data   │ 200  │ 567  │ 45ms │                                │
+│  └──────┴─────────────┴──────┴──────┴──────┘                                │
+│                                                                             │
+│  Sub-tab: [Request] [Response] [Diff]                                       │
+│  ┌── Original ────────────┬── Modified ──────────────┐                      │
+│  │ POST /login            │ POST /login              │                      │
+│  │ user=<<USER>>          │ user=admin' or 1=1--     │                      │
+│  │ pass=<<PASS>>          │ pass=123                 │                      │
+│  ├────────────────────────┼──────────────────────────┤                      │
+│  │ HTTP/1.1 200 OK        │ HTTP/1.1 500 Error       │                      │
+│  │ {"status":"ok"}        │ {"error":"SQL syntax..."}│                      │
+│  └────────────────────────┴──────────────────────────┘                      │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│              [Pause]      [Stop]                                            │
+│                                                                             │
+│              (equal-width buttons, centered)                                │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Detail Dialog Rules
+### Layout Structure
 
-| Item | Spec |
-|------|------|
-| Window type | `JDialog`, non-modal |
-| Title | `Detail - {Flow Name}` |
-| Size | 950 × 700 |
-| Result table | Color-coded rows by detection result |
-| Result columns | `#`, `Stage`, `Variables`, `Status`, `Length`, `Time`, `Result` |
-| Row height | 24px |
-| Sorting | Auto-sort enabled (`setAutoCreateRowSorter`) |
-| Filter | Filter buttons for each result type (optional) |
-| Stage overview | Left panel showing all stages in selected chain |
-| Request/Response | Monospaced text area, read-only |
-| Diff tab | Side-by-side JSplitPane: Original(left) vs Modified(right) |
-| Baseline data | From `Stage.rawRequest` / `Stage.rawResponse` (proxy history) |
-| Status bar | Shows resolved variables for selected row |
+```
+AttackDialog (JDialog, 950×700)
+├── NORTH: Progress panel
+│   ├── Flow info line (name / stages / total / threads)
+│   ├── JProgressBar
+│   ├── Stats panel (Success / Failed / Confirmed / Suspicious)
+│   └── Timing line (Elapsed / ETA / Rate)
+├── CENTER: JTabbedPane
+│   ├── "Results" tab: JTable (color-coded rows)
+│   └── "Detail" tab:
+│       ├── Stage overview table
+│       └── Sub-tab: [Request] [Response] [Diff]
+│           ├── Request: monospaced read-only area
+│           ├── Response: monospaced read-only area
+│           └── Diff: original vs modified side-by-side
+└── SOUTH: Control buttons
+    └── [Pause] [Stop] (equal width, centered)
+```
+
+### Interaction
+
+| Trigger | Action |
+|---------|--------|
+| Open | Created when attack starts, self-closes when user closes |
+| Attack running | Progress updates in real-time, results rows appended live |
+| Pause/Resume | Button text toggles, animation pauses |
+| Stop | Attack stops, progress shows "Stopped" |
+| Attack complete | Progress bar shows "Complete", buttons disabled |
+| Select result row | "Detail" tab populates with stage chain + request/response |
+| Switch to Detail tab | Shows the selected result's stage overview and diff |
+| Font | Inherits BurpSuite L&F; monospaced areas use system size |
 
 ### Color Coding
 
@@ -343,20 +310,3 @@ Independent `JDialog` window, one per attack (1:1 with ProgressDialog). Reuses s
 | 🟡 Suspected Injection | `(255, 200, 50)` | Black |
 | ⬜ Request Failed | `(180, 180, 180)` | Black |
 | 🟢 Safe | `(100, 220, 100)` | Black |
-
-### Interaction Flow
-
-```
-Configuration Tab → [Start Attack]
-  │
-  ├─→ ProgressDialog opens (attack runs)
-  │     ├─ [Pause] → executor.pause()
-  │     ├─ [Resume] → executor.resume()
-  │     ├─ [Stop] → executor.stop()
-  │     └─ [View Detail] → DetailDialog opens (disabled until complete)
-  │
-  └─→ DetailDialog opens
-        ├─ Select result row → shows stage chain + request/response
-        ├─ Select stage in overview → shows full request/response
-        └─ Diff tab → side-by-side original vs modified comparison
-```
