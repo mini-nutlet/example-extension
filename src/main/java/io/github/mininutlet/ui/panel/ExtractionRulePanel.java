@@ -34,7 +34,7 @@ public class ExtractionRulePanel extends JPanel {
         table.getColumnModel().getColumn(1).setMaxWidth(80);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(320, 150));
+        scrollPane.setPreferredSize(new Dimension(320, 300));
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel leftBtnPanel = new JPanel();

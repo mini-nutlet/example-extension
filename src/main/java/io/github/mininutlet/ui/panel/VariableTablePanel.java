@@ -26,7 +26,7 @@ public class VariableTablePanel extends JPanel {
         table = new JTable(model);
         table.setRowHeight(24);
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(280, 150));
+        scrollPane.setPreferredSize(new Dimension(280, 300));
         add(scrollPane, BorderLayout.CENTER);
 
         editPanel = new JPanel(new GridBagLayout());
