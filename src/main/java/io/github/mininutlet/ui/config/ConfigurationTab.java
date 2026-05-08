@@ -124,50 +124,31 @@ public class ConfigurationTab extends JPanel {
         leftPanel.add(requestResponsePanel, BorderLayout.CENTER);
         mainSplit.setLeftComponent(leftPanel);
 
-        JPanel rightPanel = new JPanel(new GridBagLayout());
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
         rightPanel.setBorder(BorderFactory.createEmptyBorder(4, 8, 8, 8));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0; gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 0, 0);
 
-        // Extraction Rules
-        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(extractionRulePanel, gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"));
+        rightPanel.add(extractionRulePanel);
+        rightPanel.add(Box.createVerticalStrut(12));
 
-        // Payload
-        gbc.insets = new Insets(12, 0, 0, 0);
-        gbc.gridwidth = 1;
-        rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(payloadPanel, gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"));
+        rightPanel.add(payloadPanel);
+        rightPanel.add(Box.createVerticalStrut(12));
 
-        // Encoder Chain
-        gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(encoderChainPanel, gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"));
+        rightPanel.add(encoderChainPanel);
+        rightPanel.add(Box.createVerticalStrut(12));
 
-        // Attack Settings
-        gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), gbc); gbc.gridy++;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(attackSettingsPanel, gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"));
+        rightPanel.add(attackSettingsPanel);
+        rightPanel.add(Box.createVerticalStrut(12));
 
-        // Vertical glue
-        gbc.insets = new Insets(0, 0, 0, 0);
-        gbc.weighty = 1.0;
-        gbc.fill = GridBagConstraints.BOTH;
-        rightPanel.add(Box.createVerticalGlue(), gbc); gbc.gridy++;
+        rightPanel.add(Box.createVerticalGlue());
 
-        // Start Attack
-        gbc.weighty = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.EAST;
-        gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(startBtn, gbc);
+        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        btnWrapper.add(startBtn);
+        rightPanel.add(btnWrapper);
 
         JScrollPane rightScroll = new JScrollPane(rightPanel);
         rightScroll.setPreferredSize(new Dimension(360, 400));
