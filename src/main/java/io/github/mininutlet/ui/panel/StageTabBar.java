@@ -51,7 +51,7 @@ public class StageTabBar extends JPanel {
             stages.remove(index);
             tabbedPane.removeTabAt(index);
             for (int i = 0; i < stages.size(); i++) {
-                stages.get(i).setName("Stage " + (i + 1));
+                stages.get(i).setOrder(i + 1);
                 tabbedPane.setTabComponentAt(i, createTabComponent(stages.get(i), i));
             }
         }
