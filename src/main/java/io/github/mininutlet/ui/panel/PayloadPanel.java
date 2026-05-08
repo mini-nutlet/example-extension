@@ -10,23 +10,64 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VariableTablePanel extends JPanel {
+public class PayloadPanel extends JPanel {
 
     private final JTable table;
     private final VariableTableModel model;
+    private final JComboBox<VariableType> pathTypeCombo;
+    private final JTextField pathValueField;
+    private final DetectionRulesPanel detectionRulesPanel;
 
-    public interface VariableSelectionListener {
-        void onVariableSelected(Variable variable);
-    }
-    private VariableSelectionListener selectionListener;
-
-    public void setOnVariableSelected(VariableSelectionListener listener) {
-        this.selectionListener = listener;
-    }
-
-    public VariableTablePanel() {
+    public PayloadPanel(DetectionRulesPanel detectionRulesPanel) {
+        this.detectionRulesPanel = detectionRulesPanel;
         setLayout(new BorderLayout(0, 0));
 
+        // --- Payload config (NORTH) ---
+        JPanel configPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(2, 0, 2, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
+        Dimension labelSize = new Dimension(100, 24);
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        JLabel l = new JLabel("Path"); l.setPreferredSize(labelSize);
+        configPanel.add(l, gbc);
+        pathValueField = new JTextField(20);
+        gbc.gridx = 1; gbc.weightx = 1.0;
+        configPanel.add(pathValueField, gbc);
+        JButton openBtn = new JButton("Open");
+        openBtn.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File f = chooser.getSelectedFile();
+                if (f.isDirectory() || f.getName().endsWith(".pld")) {
+                    pathValueField.setText(f.getAbsolutePath());
+                    applyPathToSelectedVariable();
+                }
+            }
+        });
+        gbc.gridx = 2; gbc.weightx = 0;
+        configPanel.add(openBtn, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
+        l = new JLabel("Type"); l.setPreferredSize(labelSize);
+        configPanel.add(l, gbc);
+        pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
+        pathTypeCombo.addActionListener(e -> applyPathToSelectedVariable());
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        configPanel.add(pathTypeCombo, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; gbc.gridwidth = 1;
+        l = new JLabel("Detection Rule"); l.setPreferredSize(labelSize);
+        configPanel.add(l, gbc);
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
+        configPanel.add(detectionRulesPanel, gbc);
+
+        add(configPanel, BorderLayout.NORTH);
+
+        // --- Variables table (CENTER) ---
         model = new VariableTableModel();
         table = new JTable(model);
         table.setRowHeight(24);
@@ -34,6 +75,7 @@ public class VariableTablePanel extends JPanel {
         scrollPane.setPreferredSize(new Dimension(280, 200));
         add(scrollPane, BorderLayout.CENTER);
 
+        // --- Edit button (WEST) ---
         JPanel leftPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
         leftPanel.setPreferredSize(new Dimension(55, 80));
@@ -46,14 +88,36 @@ public class VariableTablePanel extends JPanel {
         leftPanel.add(editBtn);
         add(leftPanel, BorderLayout.WEST);
 
+        // --- Variable selection → update Path/Type fields ---
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 int row = table.getSelectedRow();
-                if (row >= 0 && selectionListener != null) {
-                    selectionListener.onVariableSelected(model.getVariableAt(row));
+                if (row >= 0) {
+                    Variable v = model.getVariableAt(row);
+                    pathTypeCombo.setSelectedItem(v.getType());
+                    switch (v.getType()) {
+                        case FIXED: pathValueField.setText(v.getFixedValue()); break;
+                        case WORDLIST: pathValueField.setText(v.getPayloadPath()); break;
+                        case VARIABLE_POOL: pathValueField.setText(v.getPoolRef()); break;
+                    }
                 }
             }
         });
+    }
+
+    private void applyPathToSelectedVariable() {
+        int row = table.getSelectedRow();
+        if (row < 0) return;
+        Variable v = model.getVariableAt(row);
+        v.setType((VariableType) pathTypeCombo.getSelectedItem());
+        String val = pathValueField.getText().trim();
+        switch (v.getType()) {
+            case FIXED: v.setFixedValue(val); break;
+            case WORDLIST: v.setPayloadPath(val); break;
+            case VARIABLE_POOL: v.setPoolRef(val); break;
+        }
+        v.setFilled(!val.isEmpty());
+        model.fireTableRowsUpdated(row, row);
     }
 
     private void applyEdit() {
@@ -88,13 +152,6 @@ public class VariableTablePanel extends JPanel {
         gbc.gridx = 1; gbc.weightx = 1.0;
         panel.add(valField, gbc);
 
-        typeCombo.addActionListener(ev -> {
-            VariableType vt = (VariableType) typeCombo.getSelectedItem();
-            if (vt == VariableType.WORDLIST) {
-                valField.setText(v.getPayloadPath() != null ? v.getPayloadPath() : "");
-            }
-        });
-
         JButton browseBtn = new JButton("Open");
         if (v.getType() == VariableType.WORDLIST) {
             gbc.gridx = 2; gbc.weightx = 0;
@@ -125,8 +182,15 @@ public class VariableTablePanel extends JPanel {
             v.setFilled(!val.isEmpty());
             model.fireTableDataChanged();
             dlg.dispose();
-            if (selectionListener != null) {
-                selectionListener.onVariableSelected(v);
+            int selRow = table.getSelectedRow();
+            if (selRow >= 0) {
+                Variable sv = model.getVariableAt(selRow);
+                pathTypeCombo.setSelectedItem(sv.getType());
+                switch (sv.getType()) {
+                    case FIXED: pathValueField.setText(sv.getFixedValue()); break;
+                    case WORDLIST: pathValueField.setText(sv.getPayloadPath()); break;
+                    case VARIABLE_POOL: pathValueField.setText(sv.getPoolRef()); break;
+                }
             }
         });
         cancelBtn.addActionListener(ev -> dlg.dispose());

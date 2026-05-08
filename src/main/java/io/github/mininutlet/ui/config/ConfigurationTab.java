@@ -13,7 +13,6 @@ import io.github.mininutlet.ui.panel.*;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,7 +22,7 @@ public class ConfigurationTab extends JPanel {
     private final FlowTabBar flowTabBar;
     private final StageTabBar stageTabBar;
     private final RequestResponsePanel requestResponsePanel;
-    private final VariableTablePanel variableTablePanel;
+    private final PayloadPanel payloadPanel;
     private final EncoderChainPanel encoderChainPanel;
     private final ExtractionRulePanel extractionRulePanel;
     private final AttackSettingsPanel attackSettingsPanel;
@@ -35,8 +34,6 @@ public class ConfigurationTab extends JPanel {
     private Flow currentFlow;
     private Stage currentStage;
     private Runnable onStartAttack;
-    private JComboBox<VariableType> pathTypeCombo;
-    private JTextField pathValueField;
 
     public ConfigurationTab(MontoyaApi api, EncodingChain encodingChain, DetectionEngine detectionEngine) {
         this.encodingChain = encodingChain;
@@ -49,11 +46,11 @@ public class ConfigurationTab extends JPanel {
         flowTabBar = new FlowTabBar();
         stageTabBar = new StageTabBar();
         requestResponsePanel = new RequestResponsePanel(requestEditor, responseEditor);
-        variableTablePanel = new VariableTablePanel();
+        detectionRulesPanel = new DetectionRulesPanel(detectionEngine);
+        payloadPanel = new PayloadPanel(detectionRulesPanel);
         encoderChainPanel = new EncoderChainPanel(encodingChain);
         extractionRulePanel = new ExtractionRulePanel();
         attackSettingsPanel = new AttackSettingsPanel();
-        detectionRulesPanel = new DetectionRulesPanel(detectionEngine);
 
         startBtn = new JButton("Start Attack");
         startBtn.setPreferredSize(new Dimension(140, 30));
@@ -105,7 +102,7 @@ public class ConfigurationTab extends JPanel {
         currentStage = stage;
         requestResponsePanel.setRequest(stage.getRawRequest());
         requestResponsePanel.setResponse(stage.getRawResponse());
-        variableTablePanel.setVariables(stage.getVariables());
+        payloadPanel.setVariables(stage.getVariables());
         extractionRulePanel.setRules(stage.getExtractionRules());
         updateAvailableStages();
     }
@@ -140,62 +137,12 @@ public class ConfigurationTab extends JPanel {
         gbc.insets = new Insets(0, 0, 0, 0);
         rightPanel.add(extractionRulePanel, gbc); gbc.gridy++;
 
-        // Payload config
+        // Payload
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(new SectionSeparator("Payload", "Configure payload and detection"), gbc); gbc.gridy++;
-
-        gbc.insets = new Insets(2, 0, 2, 5);
-        Dimension labelSize = new Dimension(100, 24);
-
-        gbc.gridwidth = 1; gbc.weightx = 0; gbc.gridx = 0;
-        JLabel l = new JLabel("Path"); l.setPreferredSize(labelSize);
-        rightPanel.add(l, gbc);
-        pathValueField = new JTextField(20);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        rightPanel.add(pathValueField, gbc);
-        JButton openBtn = new JButton("Open");
-        openBtn.addActionListener(e -> {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File f = chooser.getSelectedFile();
-                if (f.isDirectory() || f.getName().endsWith(".pld")) pathValueField.setText(f.getAbsolutePath());
-            }
-        });
-        gbc.gridx = 2; gbc.weightx = 0;
-        rightPanel.add(openBtn, gbc); gbc.gridy++;
-
-        gbc.gridx = 0; gbc.weightx = 0;
-        l = new JLabel("Type"); l.setPreferredSize(labelSize);
-        rightPanel.add(l, gbc);
-        pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
-        rightPanel.add(pathTypeCombo, gbc); gbc.gridy++;
-
-        gbc.gridx = 0; gbc.weightx = 0; gbc.gridwidth = 1;
-        l = new JLabel("Detection Rule"); l.setPreferredSize(labelSize);
-        rightPanel.add(l, gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
-        rightPanel.add(detectionRulesPanel, gbc); gbc.gridy++;
-
-        // Variables
-        gbc.insets = new Insets(12, 0, 0, 0);
-        variableTablePanel.setOnVariableSelected(variable -> {
-            if (variable != null) {
-                pathTypeCombo.setSelectedItem(variable.getType());
-                String value = "";
-                switch (variable.getType()) {
-                    case FIXED: value = variable.getFixedValue(); break;
-                    case WORDLIST: value = variable.getPayloadPath(); break;
-                    case VARIABLE_POOL: value = variable.getPoolRef(); break;
-                }
-                pathValueField.setText(value != null ? value : "");
-            }
-        });
         gbc.gridwidth = 1;
-        rightPanel.add(new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"), gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Payload", "Configure payload source, detection rule, and variables"), gbc); gbc.gridy++;
         gbc.insets = new Insets(0, 0, 0, 0);
-        rightPanel.add(variableTablePanel, gbc); gbc.gridy++;
+        rightPanel.add(payloadPanel, gbc); gbc.gridy++;
 
         // Encoder Chain
         gbc.insets = new Insets(12, 0, 0, 0);
