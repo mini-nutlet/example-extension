@@ -22,7 +22,6 @@ public class DetectionRulesPanel extends JPanel {
             ruleNames.add(rule.name());
         }
         ruleCombo = new JComboBox<>(ruleNames.toArray(new String[0]));
-        ruleCombo.setPreferredSize(new Dimension(160, 24));
         ruleCombo.setSelectedIndex(0);
         add(ruleCombo);
     }

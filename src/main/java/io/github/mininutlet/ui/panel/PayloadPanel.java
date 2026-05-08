@@ -60,7 +60,7 @@ public class PayloadPanel extends JPanel {
         configPanel.add(pathTypeCombo, gbc);
 
         gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; gbc.gridwidth = 1;
-        l = new JLabel("Detection Rule"); l.setPreferredSize(labelSize);
+        l = new JLabel("Detection"); l.setPreferredSize(labelSize);
         configPanel.add(l, gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         configPanel.add(detectionRulesPanel, gbc);
