@@ -134,21 +134,20 @@ public class ConfigurationTab extends JPanel {
         gbc.insets = new Insets(0, 0, 0, 0);
 
         // Extraction Rules
-        rightPanel.add(wrapSection(
-            new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"),
-            extractionRulePanel), gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Extraction Rules", "Extract values from responses for variable pool"), gbc); gbc.gridy++;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        rightPanel.add(extractionRulePanel, gbc); gbc.gridy++;
 
         // Payload config
         gbc.insets = new Insets(12, 0, 0, 0);
         rightPanel.add(new SectionSeparator("Payload", "Configure payload and detection"), gbc); gbc.gridy++;
 
+        gbc.insets = new Insets(2, 0, 2, 5);
         Dimension labelSize = new Dimension(100, 24);
 
-        gbc.insets = new Insets(2, 0, 2, 5);
         gbc.gridwidth = 1; gbc.weightx = 0; gbc.gridx = 0;
-        JLabel pathLabel = new JLabel("Path");
-        pathLabel.setPreferredSize(labelSize);
-        rightPanel.add(pathLabel, gbc);
+        JLabel l = new JLabel("Path"); l.setPreferredSize(labelSize);
+        rightPanel.add(l, gbc);
         pathValueField = new JTextField(20);
         gbc.gridx = 1; gbc.weightx = 1.0;
         rightPanel.add(pathValueField, gbc);
@@ -165,17 +164,15 @@ public class ConfigurationTab extends JPanel {
         rightPanel.add(openBtn, gbc); gbc.gridy++;
 
         gbc.gridx = 0; gbc.weightx = 0;
-        JLabel typeLabel = new JLabel("Type");
-        typeLabel.setPreferredSize(labelSize);
-        rightPanel.add(typeLabel, gbc);
+        l = new JLabel("Type"); l.setPreferredSize(labelSize);
+        rightPanel.add(l, gbc);
         pathTypeCombo = new JComboBox<>(new VariableType[]{VariableType.FIXED, VariableType.WORDLIST, VariableType.VARIABLE_POOL});
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         rightPanel.add(pathTypeCombo, gbc); gbc.gridy++;
 
         gbc.gridx = 0; gbc.weightx = 0; gbc.gridwidth = 1;
-        JLabel drLabel = new JLabel("Detection Rule");
-        drLabel.setPreferredSize(labelSize);
-        rightPanel.add(drLabel, gbc);
+        l = new JLabel("Detection Rule"); l.setPreferredSize(labelSize);
+        rightPanel.add(l, gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.gridwidth = 2;
         rightPanel.add(detectionRulesPanel, gbc); gbc.gridy++;
 
@@ -193,21 +190,22 @@ public class ConfigurationTab extends JPanel {
                 pathValueField.setText(value != null ? value : "");
             }
         });
-        rightPanel.add(wrapSection(
-            new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"),
-            variableTablePanel), gbc); gbc.gridy++;
+        gbc.gridwidth = 1;
+        rightPanel.add(new SectionSeparator("Variables", "Define and configure <<VAR>> placeholders"), gbc); gbc.gridy++;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        rightPanel.add(variableTablePanel, gbc); gbc.gridy++;
 
         // Encoder Chain
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(wrapSection(
-            new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"),
-            encoderChainPanel), gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Encoder Chain", "Apply encoding chains to payloads"), gbc); gbc.gridy++;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        rightPanel.add(encoderChainPanel, gbc); gbc.gridy++;
 
         // Attack Settings
         gbc.insets = new Insets(12, 0, 0, 0);
-        rightPanel.add(wrapSection(
-            new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"),
-            attackSettingsPanel), gbc); gbc.gridy++;
+        rightPanel.add(new SectionSeparator("Attack Settings", "Threads, delays, and retry behavior"), gbc); gbc.gridy++;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        rightPanel.add(attackSettingsPanel, gbc); gbc.gridy++;
 
         // Vertical glue
         gbc.insets = new Insets(0, 0, 0, 0);
@@ -227,14 +225,6 @@ public class ConfigurationTab extends JPanel {
         mainSplit.setRightComponent(rightScroll);
 
         add(mainSplit, BorderLayout.CENTER);
-    }
-
-    private JPanel wrapSection(JComponent header, JComponent content) {
-        JPanel wrapper = new JPanel();
-        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
-        wrapper.add(header);
-        wrapper.add(content);
-        return wrapper;
     }
 
     public void setOnStartAttack(Runnable callback) { this.onStartAttack = callback; }
