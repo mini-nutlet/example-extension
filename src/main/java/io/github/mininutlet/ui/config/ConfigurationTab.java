@@ -1,6 +1,8 @@
 package io.github.mininutlet.ui.config;
 
 import burp.api.montoya.MontoyaApi;
+import burp.api.montoya.http.message.requests.HttpRequest;
+import burp.api.montoya.http.message.responses.HttpResponse;
 import burp.api.montoya.ui.editor.HttpRequestEditor;
 import burp.api.montoya.ui.editor.HttpResponseEditor;
 import io.github.mininutlet.common.SectionSeparator;
@@ -101,8 +103,8 @@ public class ConfigurationTab extends JPanel {
 
     private void refreshStageView(Stage stage) {
         currentStage = stage;
-        requestResponsePanel.setRequestText(stage.getRawRequest());
-        requestResponsePanel.setResponseText(stage.getRawResponse());
+        requestResponsePanel.setRequest(stage.getRawRequest());
+        requestResponsePanel.setResponse(stage.getRawResponse());
         variableTablePanel.setVariables(stage.getVariables());
         extractionRulePanel.setRules(stage.getExtractionRules());
         updateAvailableStages();
@@ -229,10 +231,11 @@ public class ConfigurationTab extends JPanel {
 
     public void setOnStartAttack(Runnable callback) { this.onStartAttack = callback; }
 
-    public void importRequest(String requestText, String responseText) { importRequest(currentFlow, requestText, responseText); }
-    public void importRequestToFlow(Flow flow, String requestText, String responseText) { importRequest(flow, requestText, responseText); }
+    public void importRequest(HttpRequest request, HttpResponse response) { importRequest(currentFlow, request, response); }
+    public void importRequestToFlow(Flow flow, HttpRequest request, HttpResponse response) { importRequest(flow, request, response); }
 
-    private void importRequest(Flow flow, String requestText, String responseText) {
+    private void importRequest(Flow flow, HttpRequest request, HttpResponse response) {
+        if (request == null || response == null) return;
         if (flow == null) { flow = new Flow("Flow 1"); }
         if (!flowTabBar.getFlows().contains(flow)) { flowTabBar.addFlowTab(flow); }
         selectFlow(flow);
@@ -240,16 +243,16 @@ public class ConfigurationTab extends JPanel {
         Stage targetStage = null;
         if (!stages.isEmpty()) {
             Stage lastStage = stages.get(stages.size() - 1);
-            if (lastStage.getRawRequest() == null || lastStage.getRawRequest().isEmpty()) targetStage = lastStage;
+            if (!lastStage.hasRequest()) targetStage = lastStage;
         }
         if (targetStage == null) {
             int num = stages.size() + 1;
             targetStage = flow.addStage("Stage " + num);
             stageTabBar.addStageTab(targetStage);
         }
-        targetStage.setRawRequest(requestText);
-        targetStage.setRawResponse(responseText);
-        detectVariables(targetStage, requestText);
+        targetStage.setRawRequest(request);
+        targetStage.setRawResponse(response);
+        detectVariables(targetStage, request.toString());
         stageTabBar.selectStage(targetStage);
     }
 
@@ -275,7 +278,9 @@ public class ConfigurationTab extends JPanel {
     public Flow getCurrentFlow() { return currentFlow; }
 
     public void applyCurrentSettings() {
-        if (currentStage != null) currentStage.setRawRequest(requestResponsePanel.getRequestText());
+        if (currentStage != null) {
+            currentStage.setRawRequest(requestResponsePanel.getRequest());
+        }
         if (currentFlow != null) {
             attackSettingsPanel.applyTo(currentFlow.getAttackConfig());
             currentFlow.getEnabledDetectionRules().clear();

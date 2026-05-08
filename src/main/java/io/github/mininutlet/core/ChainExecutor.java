@@ -127,7 +127,7 @@ public class ChainExecutor {
             if (stopped.get()) return;
 
             Map<String, String> resolvedVars = iteration.next();
-            String request = requestBuilder.build(stage.getRawRequest(), resolvedVars);
+            String request = requestBuilder.build(stage.getRawRequest().toString(), resolvedVars);
 
             String encodedRequest = request;
             if (!encodingChain.getEncoders().isEmpty()) {
@@ -167,8 +167,8 @@ public class ChainExecutor {
                     ar.setStageName(stage.getName());
                     ar.setRequestIndex(requestNum);
                     ar.getResolvedVariables().putAll(resolvedVars);
-                    ar.setBaselineRequest(stage.getRawRequest());
-                    ar.setBaselineResponse(stage.getRawResponse());
+                    ar.setBaselineRequest(stage.getRawRequest().toString());
+                    ar.setBaselineResponse(stage.getRawResponse().toString());
 
                     Map<String, String> extracted = responseExtractor.extract(resp, stage.getExtractionRules(), resp);
                     StageExecutionRecord record = new StageExecutionRecord(stage, resolvedVars, extracted, resp);

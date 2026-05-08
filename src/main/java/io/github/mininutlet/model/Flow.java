@@ -25,19 +25,19 @@ public class Flow {
     public List<String> getEnabledDetectionRules() { return enabledDetectionRules; }
 
     public Stage addStage(String name) {
-        Stage stage = new Stage(name, stages.size() + 1);
+        Stage stage = new Stage(name);
         stages.add(stage);
         return stage;
     }
 
     public void removeStage(Stage stage) {
         stages.remove(stage);
-        reorderStages();
+        refreshStageNames();
     }
 
-    private void reorderStages() {
+    public void refreshStageNames() {
         for (int i = 0; i < stages.size(); i++) {
-            stages.get(i).setOrder(i + 1);
+            stages.get(i).setName("Stage " + (i + 1));
         }
     }
 }

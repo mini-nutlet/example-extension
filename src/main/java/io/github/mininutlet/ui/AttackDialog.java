@@ -254,8 +254,8 @@ public class AttackDialog extends JDialog {
         if (flow != null) {
             for (Stage s : flow.getStages()) {
                 if (s.getId().equals(result.getStageId())) {
-                    origRequestViewer.setText(s.getRawRequest() != null ? s.getRawRequest() : "");
-                    origResponseViewer.setText(s.getRawResponse() != null ? s.getRawResponse() : "");
+                    origRequestViewer.setText(s.getRawRequest() != null ? s.getRawRequest().toString() : "");
+                    origResponseViewer.setText(s.getRawResponse() != null ? s.getRawResponse().toString() : "");
                     break;
                 }
             }
